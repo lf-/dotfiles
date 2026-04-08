@@ -107,11 +107,13 @@ _git_root_dir_completer() {
     _${service}
 }
 autoload -Uz add-zsh-hook
-_register_git_root_completion() {
+_register_my_completions() {
     compdef _git_root_dir_completer cd pushd
-    add-zsh-hook -d precmd _register_git_root_completion
+    compdef kubecolor=kubectl
+    add-zsh-hook -d precmd _register_my_completions
 }
-add-zsh-hook precmd _register_git_root_completion
+add-zsh-hook precmd _register_my_completions
 
+alias kubectl='kubecolor'
 alias haiku='claude --model haiku'
 alias skep='node ~/co/skepsis/cli.ts'

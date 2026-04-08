@@ -106,6 +106,8 @@ with pkgs; builtins.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
   awscli2
   awscurl
   kubectl
+  kubecolor # why the heck isn't this in kubectl
+  k9s
 
   # vibe coding nonsense
   claude-code
