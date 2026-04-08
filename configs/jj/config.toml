@@ -96,7 +96,9 @@ prek = [
   "-c",
   "jj diff -r \"${1:-ancestors(@) ~ ancestors(trunk())}\" --name-only --no-pager | xargs prek run --files",
 ]
+f = ["file"]
 pr = ["util", "exec", "jj-pr"]
+prweb = ["util", "exec", "jj-pr", "--web"]
 rev-parse = ["log", "--no-graph", "--template", 'commit_id ++ "\n"', "--revisions"]
 rt = ["rebase", "-d", "trunk()"]
 tug = ["bookmark", "move", "--from", "heads(::@- & bookmarks())", "--to", "@-"]
@@ -151,3 +153,9 @@ enabled = true
 --when.repositories = ["~/lix"]
 [--scope.user]
 email = "jade@lix.systems"
+
+# Spec-driven hunk selection (jj-hunk split/commit/squash). Not an interactive
+# diff editor: do not set ui.diff-editor to this.
+[merge-tools.jj-hunk]
+program = "jj-hunk"
+edit-args = ["select", "$left", "$right"]
