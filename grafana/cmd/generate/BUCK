@@ -1,0 +1,7 @@
+go_binary(
+    name = "generate",
+    package_name = "jade.fyi/grafana/cmd/generate",
+    srcs = glob(["*.go"]),
+    deps = ["//grafana/dashboards:dashboards"],
+    visibility = ["PUBLIC"],
+)

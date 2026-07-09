@@ -1,0 +1,29 @@
+load("//rules/nix:nix.bzl", "nix_package")
+
+nix_package(
+    name = "gcx",
+    attr = "pkgs.gcx",
+    exe = "gcx",
+)
+
+# Every managed resource as a manifest, at <Kind>/<name>.json: what gets pushed.
+genrule(
+    name = "manifests",
+    out = "manifests",
+    cmd = "$(exe //grafana/cmd/generate:generate) $OUT",
+)
+
+# Push the manifests to the stack gcx is logged in to. Uses your own gcx
+# login (OAuth): run it yourself, it's the apply step.
+command_alias(
+    name = "push",
+    exe = ":gcx",
+    args = ["resources", "push", "--on-error", "abort", "-p", "$(location :manifests)"],
+)
+
+# What `push` would do, without doing it.
+command_alias(
+    name = "push-dry-run",
+    exe = ":gcx",
+    args = ["resources", "push", "--dry-run", "-p", "$(location :manifests)"],
+)

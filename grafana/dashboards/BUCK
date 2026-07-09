@@ -1,0 +1,28 @@
+go_library(
+    name = "dashboards",
+    package_name = "jade.fyi/grafana/dashboards",
+    srcs = glob(["*.go"], exclude = ["*_test.go"]),
+    deps = [
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/bargauge",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/cog",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/cog/variants",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/common",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/dashboard",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/gauge",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/prometheus",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/resource",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/stat",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/table",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/timeseries",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+# Each dashboard against its snapshot in testdata/: see golden_test.go.
+go_test(
+    name = "dashboards_test",
+    srcs = glob(["*_test.go"]),
+    embed_srcs = glob(["testdata/**"]),
+    target_under_test = ":dashboards",
+    deps = ["//grafana/golden:golden"],
+)

@@ -1,0 +1,7 @@
+go_binary(
+    name = "normalize",
+    package_name = "jade.fyi/grafana/cmd/normalize",
+    srcs = glob(["*.go"]),
+    deps = ["//grafana/golden:golden"],
+    visibility = ["PUBLIC"],
+)

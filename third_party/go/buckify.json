@@ -10,11 +10,13 @@
   "patterns": [
     "jade.fyi/third_party/go/...",
     "jade.fyi/ghostjar/lid/...",
-    "github.com/jingkaihe/matchlock/..."
+    "github.com/jingkaihe/matchlock/...",
+    "jade.fyi/grafana/..."
   ],
   "workspace_modules": [
     {"module": "github.com/jingkaihe/matchlock", "dir": "third_party/go/matchlock", "generate": true},
     {"module": "jade.fyi/ghostjar/lid", "dir": "programs/ghostjar/lid", "generate": false},
-    {"module": "jade.fyi/third_party/go", "dir": "third_party/go", "generate": false}
+    {"module": "jade.fyi/third_party/go", "dir": "third_party/go", "generate": false},
+    {"module": "jade.fyi/grafana", "dir": "grafana", "generate": false}
   ]
 }
