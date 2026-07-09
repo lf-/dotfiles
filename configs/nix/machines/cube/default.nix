@@ -101,6 +101,8 @@ in
     enable = true;
     configFile = ./config.alloy;
     environmentFile = config.age.secrets.grafana-alloy-env-file.path;
+    # config.alloy scrapes this exporter on :9134 (job prometheus.scrape.zfs)
+    zfs.enable = true;
   };
 
   time.timeZone = "UTC";
