@@ -194,12 +194,25 @@ def _re_properties(cpu: str, os: str) -> dict[str, str]:
 
     return properties
 
+def _default_mode():
+    """`[buck2_re_client] default_mode`: how much of RE this machine uses."""
+    return ExecutorMode(read_choice(
+        "buck2_re_client",
+        "default_mode",
+        ExecutorMode.values(),
+        default = ExecutorMode("local").value,
+    ))
+
 def remote_test_execution_profiles():
     """Test execution profiles for `remote_test_execution_toolchain`.
 
     Without profiles, tests always run locally -- even cross-compiled ones,
     which just fails.  These select by target configuration so a Linux test
     binary runs on a Linux worker.
+
+    Only in "remote" mode, though: below it there is no executor to send a test
+    to (and, with no API key, no permission either), so every test would fail
+    on dispatch where running it here would have worked.
     """
     profiles = {}
     by_cpu = {}
@@ -210,6 +223,9 @@ def remote_test_execution_profiles():
             "use_case": "buck2-default",
         }
         by_cpu["prelude//cpu/constraints:{}".format(cpu)] = name
+
+    if _default_mode() != ExecutorMode("remote"):
+        return struct(profiles = profiles, default_profile = None)
 
     return struct(
         profiles = profiles,
@@ -295,12 +311,7 @@ def execution_platforms():
 
     # "local" = no RE, "cached" = CAS only, "remote" = dispatch to workers.
     # On macOS, "remote" needs darwin executors (BuildBuddy's pool is Linux).
-    mode = read_choice(
-        "buck2_re_client",
-        "default_mode",
-        ExecutorMode.values(),
-        default = ExecutorMode("local").value,
-    )
+    mode = _default_mode().value
 
     # In "local" mode, omit remote workers so constrained targets fail fast
     # instead of hanging on an unconfigured CAS.
