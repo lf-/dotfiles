@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "type": "http",
+      "url": "https://mcp.grafana.com/mcp",
+      "headers": {
+        "X-Grafana-URL": "https://jade.grafana.net"
+      }
+    }
+  }
+}
