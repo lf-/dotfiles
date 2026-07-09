@@ -26,7 +26,7 @@ let
     };
   };
 
-  package = pkgs.kanidm_1_8;
+  package = pkgs.kanidm_1_12;
 
   makeWrapperArgs = "--run ${lib.escapeShellArg ''
     export KANIDM_TLS_KEY=$CREDENTIALS_DIRECTORY/tls.key

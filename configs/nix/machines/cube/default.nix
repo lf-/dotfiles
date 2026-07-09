@@ -329,6 +329,45 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Headless try-once deploys: a new generation gets a single boot attempt.
+  # systemd-boot spends the attempt when it picks the entry, so if the boot
+  # goes wrong anywhere (including hanging in the initrd before unlock), a
+  # power cycle falls back to the previous generation; no keyboard needed.
+  # The entry is only marked good once boot-complete.target is reached, which
+  # is gated on cube-boot-health below.
+  boot.loader.systemd-boot.bootCounting = {
+    enable = true;
+    tries = 1;
+  };
+  # Reboot on panic rather than sitting there, so a panicking generation falls
+  # back without anyone touching the power button.
+  boot.kernelParams = [ "panic=10" ];
+
+  # A generation that boots but that we can't get into must not be blessed,
+  # or the next power cycle would just boot it again.
+  systemd.services.cube-boot-health = {
+    description = "Check cube is reachable and has its data before marking this boot good";
+    requires = [
+      "sshd.service"
+      "zfs-import-tank.service"
+    ];
+    after = [
+      "sshd.service"
+      "zfs-import-tank.service"
+    ];
+    before = [ "boot-complete.target" ];
+    requiredBy = [ "boot-complete.target" ];
+    path = [ config.boot.zfs.package ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      ${config.systemd.package}/lib/systemd/systemd-networkd-wait-online --any --timeout=120
+      zpool list tank > /dev/null
+    '';
+  };
+
   networking.hostName = "cube";
   networking.hostId = "8b4498a5";
 
