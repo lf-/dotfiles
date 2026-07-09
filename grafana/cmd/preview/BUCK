@@ -1,0 +1,6 @@
+go_binary(
+    name = "preview",
+    package_name = "jade.fyi/grafana/cmd/preview",
+    srcs = glob(["*.go"]),
+    visibility = ["PUBLIC"],
+)

@@ -27,3 +27,20 @@ command_alias(
     exe = ":gcx",
     args = ["resources", "push", "--dry-run", "-p", "$(location :manifests)"],
 )
+
+nix_package(
+    name = "watchman",
+    attr = "pkgs.watchman",
+    exe = "watchman",
+)
+
+# Serve the dashboards locally, regenerating them as their Go changes. See
+# cmd/preview for the short-lived token it borrows your login for.
+command_alias(
+    name = "preview",
+    exe = "//grafana/cmd/preview:preview",
+    env = {
+        "GCX": "$(exe :gcx)",
+        "WATCHMAN": "$(exe :watchman)",
+    },
+)
