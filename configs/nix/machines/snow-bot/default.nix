@@ -1,4 +1,10 @@
-{ config, lib, nixpkgs, pkgs, ... }:
+{
+  config,
+  lib,
+  nixpkgs,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ../../roles/dev
@@ -19,6 +25,20 @@
     #../../roles/networkmanager
     #../../roles/realtime
     ./hardware-configuration.nix
+  ];
+  boot.supportedFilesystems = [ "btrfs" ];
+
+  # Encrypted swap on nvme0n1p2, re-keyed with a fresh random key every boot.
+  # Referenced by PARTUUID since randomEncryption overwrites the LUKS header,
+  # dissolving the filesystem UUID. No hibernation.
+  swapDevices = [
+    {
+      device = "/dev/disk/by-partuuid/529de93b-5aa4-4750-8972-4fd8898cab37";
+      randomEncryption = {
+        enable = true;
+        allowDiscards = true;
+      };
+    }
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -43,7 +63,14 @@
     3979
   ];
 
-  programs.steam.enable = true;
+  programs.steam = {
+    enable = true;
+    # Remote Play's streaming_client runs in the FHS env rather than the
+    # pressure-vessel runtime, and needs these, which the FHS env lacks.
+    package = pkgs.steam.override {
+      extraLibraries = p: [ p.libxtst p.libvdpau ];
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     # i dont want literally any of the gpg stuff, just the agent
@@ -66,8 +93,8 @@
     iw
     powertop
 
-    jetbrains.idea-oss
-    ios-webkit-debug-proxy
+    jetbrains.idea
+    # ios-webkit-debug-proxy
     libimobiledevice
     ifuse
     # kio-fuse
