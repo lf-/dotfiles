@@ -132,8 +132,8 @@
     iw
     powertop
 
-    jetbrains.idea-oss
-    ios-webkit-debug-proxy
+    jetbrains.idea
+    # ios-webkit-debug-proxy
     libimobiledevice
     ifuse
     # kio-fuse

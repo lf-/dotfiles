@@ -116,7 +116,31 @@
 
   boot.initrd.systemd = {
     emergencyAccess = "$2b$05$1wdLRpAwtirLmS3VniajbOF94vTJCkzbpp4bkQPPhSnUi7ynTJsAG";
+
+    # zroot lives on cryptroot, but the nixpkgs import unit only orders itself
+    # after systemd-ask-password-console.service (which starts immediately), so
+    # it polls for the pool for 60s, gives up, and drops to emergency mode if
+    # nobody has typed the passphrase yet. Wait for the unlock instead.
+    services.zfs-import-zroot = {
+      requires = [ "systemd-cryptsetup@cryptroot.service" ];
+      after = [ "systemd-cryptsetup@cryptroot.service" ];
+    };
   };
+
+  # Make silent hangs leave evidence. The NMI watchdog is already on; these
+  # turn its detections (and oopses) into panics, which efi_pstore records and
+  # systemd-pstore archives to /var/lib/systemd/pstore on the next boot.
+  boot.kernel.sysctl = {
+    "kernel.hardlockup_panic" = 1;
+    "kernel.softlockup_panic" = 1;
+    "kernel.panic_on_oops" = 1;
+    # reboot 10s after a panic rather than sitting there wedged
+    "kernel.panic" = 10;
+  };
+  # For hangs too dead even for the NMI watchdog: let the chipset watchdog
+  # (sp5100_tco) reset the machine. The AMD reset-reason line on the next boot
+  # then reads "hardware watchdog timer expired" rather than nothing at all.
+  systemd.settings.Manager.RuntimeWatchdogSec = "30s";
 
   networking.useNetworkd = true;
 
