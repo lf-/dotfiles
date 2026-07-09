@@ -1,0 +1,5 @@
+# Imported by the overlay list of //configs/nix:flake.
+export_file(
+    name = "overlay.nix",
+    visibility = ["PUBLIC"],
+)

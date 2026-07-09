@@ -1,0 +1,22 @@
+# This flake as a buck-tracked source tree, for //rules/nix:nix.bzl.
+#
+# Laid out as in the repo, rooted at the repo root, so that flake.nix's
+# `../../programs/...` imports resolve. The flake is evaluated from a copy of
+# this tree, so a file it reads from elsewhere in the repo has to be listed
+# here too: one that isn't fails evaluation with "does not exist", only when
+# something forces it.
+filegroup(
+    name = "flake",
+    srcs = {
+        "configs/nix/" + f: f
+        for f in glob(
+            ["**"],
+            # `nix build` links from working in this directory.
+            exclude = ["BUCK", "result", "result-*"],
+        )
+    } | {
+        # Imported eagerly by the flake's overlay list.
+        "programs/hsutils/overlay.nix": "//programs/hsutils:overlay.nix",
+    },
+    visibility = ["PUBLIC"],
+)
