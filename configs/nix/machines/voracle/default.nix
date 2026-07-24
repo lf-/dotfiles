@@ -1,7 +1,7 @@
 let
   creds = import ../../lib/creds.nix;
 in
-{ config, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
@@ -80,10 +80,19 @@ in
   networking.firewall.allowedTCPPorts = [ 80 443 ];
   networking.firewall.allowedUDPPorts = [ 443 ];
 
+  # / is a v4 (crc=0) XFS, which nixpkgs kernels >= 6.18 can't mount. 6.12
+  # still can and is in the binary cache; drop this once / is recreated as v5.
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
+
+  boot.initrd.systemd = {
+    emergencyAccess = "$2b$05$1wdLRpAwtirLmS3VniajbOF94vTJCkzbpp4bkQPPhSnUi7ynTJsAG";
+  };
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 2;
+  # the ESP is 570M and each generation's kernel+initrd is ~100M
+  boot.loader.systemd-boot.configurationLimit = 3;
 
   networking.hostName = "voracle";
 

@@ -116,7 +116,7 @@ with pkgs; builtins.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [
   e2fsprogs
   erofs-utils
   passt
-  firecracker
+  # firecracker # busted
   # hmm.
   go
   # Sandbox
