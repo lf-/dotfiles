@@ -34,8 +34,8 @@ func Normalize(m Manifest) Manifest {
 }
 
 // identity is the part of a manifest's metadata that says which resource it is
-// and where it lives: its name, its folder, and an alert rule's group. The
-// rest is the server's bookkeeping. The server also mirrors the folder into a
+// and where it lives: its name, its folder, and an alert rule's group and place
+// in it. The rest is the server's bookkeeping. The server also mirrors the folder into a
 // label, which says nothing the annotation doesn't.
 func identity(meta map[string]any) map[string]any {
 	out := map[string]any{"name": meta["name"]}
@@ -52,6 +52,7 @@ func identity(meta map[string]any) map[string]any {
 	}
 	keep("annotations", "grafana.app/folder")
 	keep("labels", "grafana.com/group")
+	keep("labels", "grafana.com/group-index")
 	return out
 }
 

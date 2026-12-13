@@ -6,7 +6,8 @@
       "grafana.app/folder": "cffo56qo749hca"
     },
     "labels": {
-      "grafana.com/group": "Alarms"
+      "grafana.com/group": "Alarms",
+      "grafana.com/group-index": "1"
     },
     "name": "cffo5kjo5bk74a"
   },

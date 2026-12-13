@@ -14,7 +14,7 @@ const nodeJob = `job="integrations/node_exporter"`
 // stays failed until it's restarted or reset, so this also catches a oneshot
 // that failed hours before it was evaluated.
 func UnitFailed() *resource.ManifestBuilder {
-	return manifest("cube-unit-failed", alarms, alertingv0alpha1.NewAlertRuleBuilder().
+	return manifest("cube-unit-failed", inAlarmsFolder, alertingv0alpha1.NewAlertRuleBuilder().
 		Title("systemd unit failed").
 		Trigger(alertingv0alpha1.NewIntervalTriggerBuilder().Interval("1h")).
 		For("0s").
@@ -37,7 +37,7 @@ func UnitFailed() *resource.ManifestBuilder {
 // UnitStatesNotReporting fires when cube reports no systemd unit states at
 // all, during which UnitFailed can't fire.
 func UnitStatesNotReporting() *resource.ManifestBuilder {
-	return manifest("cube-unit-states-not-reporting", alarms, alertingv0alpha1.NewAlertRuleBuilder().
+	return manifest("cube-unit-states-not-reporting", inAlarmsFolder, alertingv0alpha1.NewAlertRuleBuilder().
 		Title("systemd unit states not reporting").
 		Trigger(alertingv0alpha1.NewIntervalTriggerBuilder().Interval("1h")).
 		For("1h0m0s").

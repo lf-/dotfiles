@@ -58,7 +58,7 @@ func ZpoolNotReporting() *resource.ManifestBuilder {
 		// missing pool is a series, and an alert, of its own.
 		absent[i] = fmt.Sprintf(`absent(zfs_pool_health{%s, pool=%q})`, zfsJob, pool)
 	}
-	return manifest("cube-zpool-not-reporting", alarms, alertingv0alpha1.NewAlertRuleBuilder().
+	return manifest("cube-zpool-not-reporting", inAlarmsFolder, alertingv0alpha1.NewAlertRuleBuilder().
 		Title("zpool not reporting").
 		Trigger(alertingv0alpha1.NewIntervalTriggerBuilder().Interval("1h")).
 		For("1h0m0s").

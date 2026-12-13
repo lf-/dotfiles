@@ -1,6 +1,8 @@
 package alerts
 
 import (
+	"strconv"
+
 	"github.com/grafana/grafana-foundation-sdk/go/alertingv0alpha1"
 	"github.com/grafana/grafana-foundation-sdk/go/cog"
 	"github.com/grafana/grafana-foundation-sdk/go/common"
@@ -9,27 +11,51 @@ import (
 	"github.com/grafana/grafana-foundation-sdk/go/resource"
 )
 
-// group is where a rule lives: a folder, by uid, and a rule group within it.
-// Every rule in a group is evaluated together, on the same interval.
-type group struct {
-	folder, name string
+// placement is where a rule lives: a folder, by uid, and maybe a rule group in
+// it.
+type placement struct {
+	folder string
+	// group is nil for a rule in no group, which is how the alert rules API
+	// creates every rule: it refuses a new rule with a group, and won't move
+	// a rule into one. A rule in no group is evaluated on its own trigger.
+	group *ruleGroup
 }
 
-// alarms is the folder and group the hand-made rules began in.
-var alarms = group{folder: "cffo56qo749hca", name: "Alarms"}
+// ruleGroup is a rule group and the rule's place in its order. The API takes
+// both or neither.
+type ruleGroup struct {
+	name  string
+	index int
+}
+
+const alarmsFolder = "cffo56qo749hca"
+
+var (
+	// alarms is where the rules made by hand began: in the UI, which put them
+	// in a group. They stay there.
+	alarms = placement{folder: alarmsFolder, group: &ruleGroup{name: "Alarms", index: 1}}
+	// inAlarmsFolder is where every rule made here goes.
+	inAlarmsFolder = placement{folder: alarmsFolder}
+)
 
 const promUID = "grafanacloud-prom"
 
 // manifest wraps a rule for the alert rules API under the name (uid) it lives
-// at in Grafana, in its group.
-func manifest(name string, g group, rule *alertingv0alpha1.AlertRuleBuilder) *resource.ManifestBuilder {
+// at in Grafana, in its place.
+func manifest(name string, at placement, rule *alertingv0alpha1.AlertRuleBuilder) *resource.ManifestBuilder {
+	meta := resource.NewMetadataBuilder().
+		Name(name).
+		Annotations(map[string]string{"grafana.app/folder": at.folder})
+	if g := at.group; g != nil {
+		meta = meta.Labels(map[string]string{
+			"grafana.com/group":       g.name,
+			"grafana.com/group-index": strconv.Itoa(g.index),
+		})
+	}
 	m := resource.NewManifestBuilder().
 		ApiVersion("rules.alerting.grafana.app/v1beta1").
 		Kind("AlertRule").
-		Metadata(resource.NewMetadataBuilder().
-			Name(name).
-			Annotations(map[string]string{"grafana.app/folder": g.folder}).
-			Labels(map[string]string{"grafana.com/group": g.name}))
+		Metadata(meta)
 	spec, err := rule.Build()
 	if err != nil {
 		return m.RecordError("spec", err)

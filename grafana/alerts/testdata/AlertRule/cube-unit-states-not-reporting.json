@@ -5,9 +5,6 @@
     "annotations": {
       "grafana.app/folder": "cffo56qo749hca"
     },
-    "labels": {
-      "grafana.com/group": "Alarms"
-    },
     "name": "cube-unit-states-not-reporting"
   },
   "spec": {

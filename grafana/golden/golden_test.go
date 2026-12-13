@@ -183,7 +183,7 @@ func TestNormalizeKeepsAlertRulePlacement(t *testing.T) {
 	}`).(map[string]any)
 	want := decode(t, `{
 		"apiVersion": "rules.alerting.grafana.app/v1beta1", "kind": "AlertRule",
-		"metadata": {"name": "r", "annotations": {"grafana.app/folder": "f"}, "labels": {"grafana.com/group": "Alarms"}},
+		"metadata": {"name": "r", "annotations": {"grafana.app/folder": "f"}, "labels": {"grafana.com/group": "Alarms", "grafana.com/group-index": "1"}},
 		"spec": {}
 	}`)
 	if d := Diff(want, Normalize(m)); len(d) > 0 {
