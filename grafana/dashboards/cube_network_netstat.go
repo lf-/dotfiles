@@ -1,5 +1,7 @@
 package dashboards
 
+import "strings"
+
 func networkNetstat() section {
 	return collapsed(row(343, "Network Netstat", 36),
 		graph(221, "Netstat IP In / Out Octets", at(0, 37, 12, 10)).
@@ -51,10 +53,10 @@ func networkNetstat() section {
 			)),
 		graph(85, "TCP Connections", at(0, 77, 12, 10)).
 			Targets(targets(
-				query(`node_netstat_Tcp_CurrEstab{instance="$node",job="$job"}`).
+				query("established", `node_netstat_Tcp_CurrEstab{instance="$node",job="$job"}`).
 					IntervalFactor(2).
 					LegendFormat("CurrEstab - TCP connections for which the current state is either ESTABLISHED or CLOSE- WAIT"),
-				query(`node_netstat_Tcp_MaxConn{instance="$node",job="$job"}`).
+				query("max_connections", `node_netstat_Tcp_MaxConn{instance="$node",job="$job"}`).
 					IntervalFactor(2).
 					LegendFormat(`MaxConn - Limit on the total number of TCP connections the entity can support (Dinamic is "-1")`),
 			)),
@@ -67,9 +69,9 @@ func networkNetstat() section {
 }
 
 // netstatRate is the per-second rate of one node_netstat_* counter for the
-// selected node.
+// selected node, named for the counter: Tcp_ActiveOpens is tcp_activeopens.
 func netstatRate(counter, legend string) *prometheusQuery {
-	return query(`rate(node_netstat_` + counter + `{instance="$node",job="$job"}[$__rate_interval])`).
+	return query(strings.ToLower(counter), `rate(node_netstat_`+counter+`{instance="$node",job="$job"}[$__rate_interval])`).
 		IntervalFactor(2).
 		LegendFormat(legend)
 }

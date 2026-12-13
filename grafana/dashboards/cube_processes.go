@@ -29,7 +29,7 @@ func systemProcesses() section {
 		Legend(tableLegend("mean", "lastNotNull", "max", "min").Width(250)).
 		Tooltip(tooltip(common.TooltipDisplayModeMulti)).
 		Targets(targets(
-			query(`sum by (mode)(rate(node_cpu_seconds_total{mode="system",instance="$node",job="$job"}[$__rate_interval])) * 100`).
+			query("system", `sum by (mode)(rate(node_cpu_seconds_total{mode="system",instance="$node",job="$job"}[$__rate_interval])) * 100`).
 				Interval("10s").IntervalFactor(2).LegendFormat("System - Processes executing in kernel mode"),
 			cpuMode("user", "User - Normal processes executing in user mode"),
 			cpuMode("nice", "Nice - Niced processes executing in user mode"),
@@ -48,23 +48,24 @@ func systemProcesses() section {
 		cpu,
 		graph(148, "Processes  Forks", at(12, 7, 12, 12)).
 			Targets(targets(
-				query(`rate(node_forks_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("Processes forks second"),
+				query("forks", `rate(node_forks_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("Processes forks second"),
 			)),
 		graph(62, "Processes Status", at(0, 19, 12, 10)).
 			Targets(targets(
-				query(`node_procs_blocked{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("Processes blocked waiting for I/O to complete"),
-				query(`node_procs_running{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("Processes in runnable state"),
+				query("blocked", `node_procs_blocked{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("Processes blocked waiting for I/O to complete"),
+				query("running", `node_procs_running{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("Processes in runnable state"),
 			)),
 		graph(305, "Process schedule stats Running / Waiting", at(12, 19, 12, 10)).
 			Targets(targets(
-				query(`rate(node_schedstat_running_seconds_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("CPU {{ cpu }} - seconds spent running a process"),
-				query(`rate(node_schedstat_waiting_seconds_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("CPU {{ cpu }} - seconds spent by processing waiting for this CPU"),
+				query("running", `rate(node_schedstat_running_seconds_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("CPU {{ cpu }} - seconds spent running a process"),
+				query("waiting", `rate(node_schedstat_waiting_seconds_total{instance="$node",job="$job"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("CPU {{ cpu }} - seconds spent by processing waiting for this CPU"),
 			)),
 	)
 }
 
-// cpuMode is the CPU panel's query for the share of time in one mode.
+// cpuMode is the CPU panel's query for the share of time in one mode, named
+// for the mode.
 func cpuMode(mode, legend string) *prometheusQuery {
-	return query(`sum by (mode)(rate(node_cpu_seconds_total{mode='` + mode + `',instance="$node",job="$job"}[$__rate_interval])) * 100`).
+	return query(mode, `sum by (mode)(rate(node_cpu_seconds_total{mode='`+mode+`',instance="$node",job="$job"}[$__rate_interval])) * 100`).
 		IntervalFactor(2).LegendFormat(legend)
 }

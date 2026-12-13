@@ -16,19 +16,17 @@ var prom = common.DataSourceRef{
 
 type prometheusQuery = prometheus.DataqueryBuilder
 
-// query is a Prometheus range query, which is what nearly every panel draws.
-func query(expr string) *prometheusQuery {
-	return prometheus.NewDataqueryBuilder().Datasource(prom).Expr(expr).Range()
+// query is a Prometheus range query, which is what nearly every panel draws,
+// named refID: snake_case for what it holds, unique in its panel (see package
+// refid, and TestRefIDs).
+func query(refID, expr string) *prometheusQuery {
+	return prometheus.NewDataqueryBuilder().Datasource(prom).Expr(expr).Range().RefId(refID)
 }
 
-// targets names a panel's queries A, B, C... in order, except any that were
-// given a refId of their own.
+// targets is a panel's queries.
 func targets(queries ...*prometheusQuery) []cog.Builder[variants.Dataquery] {
 	out := make([]cog.Builder[variants.Dataquery], len(queries))
 	for i, q := range queries {
-		if built, err := q.Build(); err == nil && built.(prometheus.Dataquery).RefId == nil {
-			q = q.RefId(string(rune('A' + i)))
-		}
 		out[i] = q
 	}
 	return out

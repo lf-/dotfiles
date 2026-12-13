@@ -1,5 +1,7 @@
 package dashboards
 
+import "strings"
+
 func networkSockstat() section {
 	return collapsed(row(342, "Network Sockstat", 35),
 		graph(63, "Sockstat TCP", at(0, 36, 12, 10)).
@@ -35,9 +37,10 @@ func networkSockstat() section {
 	)
 }
 
-// sockGauge is one node_sockstat_* gauge for the selected node.
+// sockGauge is one node_sockstat_* gauge for the selected node, named for
+// the gauge: TCP_alloc is tcp_alloc.
 func sockGauge(metric, legend string) *prometheusQuery {
-	return query(metric + `{instance="$node",job="$job"}`).
+	return query(strings.ToLower(strings.TrimPrefix(metric, "node_sockstat_")), metric+`{instance="$node",job="$job"}`).
 		IntervalFactor(2).
 		LegendFormat(legend)
 }

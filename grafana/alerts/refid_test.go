@@ -2,28 +2,19 @@ package alerts
 
 import (
 	"encoding/json"
-	"regexp"
 	"testing"
 
 	"github.com/grafana/grafana-foundation-sdk/go/alertingv0alpha1"
+
+	"jade.fyi/grafana/refid"
 )
 
-// A rule's ref ids reach whoever reads its alerts: as the ref_id label on its
-// no-data and error alerts, and as the names in $values. The alert rule
-// editor's A, B, C mean nothing there, so every ref id here is a snake_case
-// name for what its expression holds: health and unhealthy, say, not A and C.
-var named = regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)*$`)
-
-// A letter, maybe numbered: A, c, b2. Named still, but no better.
-var letter = regexp.MustCompile(`^[a-zA-Z][0-9]*$`)
-
+// See package refid for why.
 func TestRefIDsAreNamed(t *testing.T) {
 	for _, rule := range rules(t) {
 		for ref := range rule.spec.Expressions {
-			if !named.MatchString(ref) || letter.MatchString(ref) {
-				t.Errorf("%s: ref id %q: name it in snake_case for what it holds "+
-					"(e.g. health, unhealthy), not A, B, C: it reaches alert text "+
-					"as the ref_id label and in $values", rule.title, ref)
+			if err := refid.Check(ref); err != nil {
+				t.Errorf("%s: %v", rule.title, err)
 			}
 		}
 	}

@@ -31,7 +31,7 @@ func storageFilesystem() section {
 			MinVizHeight(10).
 			MaxVizHeight(300).
 			Legend(listLegend().ShowLegend(false)).
-			Targets(targets(query(`1-(zfs_pool_free_bytes{instance="zfs"}/zfs_pool_size_bytes{instance="zfs"})`).
+			Targets(targets(query("used", `1-(zfs_pool_free_bytes{instance="zfs"}/zfs_pool_size_bytes{instance="zfs"})`).
 				IntervalFactor(2).LegendFormat("{{pool}}"))),
 
 		zfsARCRequests(317, "ARC Requests Demand Metadata", at(8, 10, 8, 8),
@@ -42,8 +42,8 @@ func storageFilesystem() section {
 		graph(314, "ARC Size", at(0, 18, 8, 8)).
 			Unit("decbytes").
 			Targets(targets(
-				query(`node_zfs_arc_size{instance="$node"}`).LegendFormat("Arc"),
-				query(`node_zfs_arc_l2_asize{instance="$node"}`).LegendFormat("l2"),
+				query("arc", `node_zfs_arc_size{instance="$node"}`).LegendFormat("Arc"),
+				query("l2arc", `node_zfs_arc_l2_asize{instance="$node"}`).LegendFormat("l2"),
 			)),
 
 		zfsARCRequests(315, "ARC Requests Demand Data", at(8, 18, 8, 8),
@@ -71,7 +71,8 @@ func storageFilesystem() section {
 					Expr(`zfs_pool_health{job="prometheus.scrape.zfs"}`).
 					Format(prometheus.PromQueryFormatTable).
 					Instant().
-					LegendFormat("{{pool}}"),
+					LegendFormat("{{pool}}").
+					RefId("health"),
 			)),
 	)
 }
@@ -83,8 +84,8 @@ func zfsARCRequests(id uint32, title string, pos dashboard.GridPos, hits, misses
 		AxisLabel("Requests").
 		Unit("short").
 		Targets(targets(
-			query(hits+`{instance="$node"}/`+divisor).LegendFormat("Hit"),
-			query(misses+`{instance="$node"}/`+divisor).LegendFormat("MIss"),
+			query("hits", hits+`{instance="$node"}/`+divisor).LegendFormat("Hit"),
+			query("misses", misses+`{instance="$node"}/`+divisor).LegendFormat("MIss"),
 		))
 }
 

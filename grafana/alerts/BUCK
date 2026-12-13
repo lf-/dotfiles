@@ -19,5 +19,8 @@ go_test(
     srcs = glob(["*_test.go"]),
     embed_srcs = glob(["testdata/**"]),
     target_under_test = ":alerts",
-    deps = ["//grafana/golden:golden"],
+    deps = [
+        "//grafana/golden:golden",
+        "//grafana/refid:refid",
+    ],
 )

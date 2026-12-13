@@ -1,0 +1,12 @@
+go_library(
+    name = "refid",
+    package_name = "jade.fyi/grafana/refid",
+    srcs = glob(["*.go"], exclude = ["*_test.go"]),
+    visibility = ["PUBLIC"],
+)
+
+go_test(
+    name = "refid_test",
+    srcs = glob(["*_test.go"]),
+    target_under_test = ":refid",
+)

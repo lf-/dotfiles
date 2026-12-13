@@ -20,9 +20,9 @@ func networkTraffic() section {
 			Legend(tableLegend("mean", "lastNotNull", "max", "min")).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(`/^Time*|^en*|^bond*|^br*/`)}).
 			Targets(targets(
-				query(`rate(node_network_receive_bytes_total{instance="$node", job="$job"}[$__rate_interval]) * 8 > 0`).
+				query("receive", `rate(node_network_receive_bytes_total{instance="$node", job="$job"}[$__rate_interval]) * 8 > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Receive"),
-				query(`rate(node_network_transmit_bytes_total{instance="$node",job="$job"}[$__rate_interval])*8 > 0`).
+				query("transmit", `rate(node_network_transmit_bytes_total{instance="$node",job="$job"}[$__rate_interval])*8 > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Transmit"),
 			)),
 		netInOut(60, "Network Traffic by Packets", at(12, 35, 12, 12)).
@@ -32,9 +32,9 @@ func networkTraffic() section {
 			Legend(tableLegend("mean", "lastNotNull", "max", "min").Width(300)).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(netRealNics)}).
 			Targets(targets(
-				query(`rate(node_network_receive_packets_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
+				query("receive", `rate(node_network_receive_packets_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Receive"),
-				query(`rate(node_network_transmit_packets_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
+				query("transmit", `rate(node_network_transmit_packets_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Transmit"),
 			)),
 
@@ -42,9 +42,9 @@ func networkTraffic() section {
 			Legend(tableLegend("lastNotNull")).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(netRealNics)}).
 			Targets(targets(
-				query(`rate(node_network_receive_drop_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
+				query("receive_drop", `rate(node_network_receive_drop_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Receive drop"),
-				query(`rate(node_network_transmit_drop_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
+				query("transmit_drop", `rate(node_network_transmit_drop_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Transmit drop"),
 			)),
 		graph(280, "Speed", at(12, 47, 12, 10)).
@@ -52,19 +52,19 @@ func networkTraffic() section {
 			Legend(tableLegend("lastNotNull")).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(netRealNics)}).
 			Targets(targets(
-				query(`node_network_speed_bytes{instance="$node",job="$job"}`).
+				query("speed", `node_network_speed_bytes{instance="$node",job="$job"}`).
 					IntervalFactor(2).LegendFormat("{{ device }} - Speed"),
 			)),
 		netPanelNullBase(146, "Network Traffic Multicast", at(0, 57, 12, 10)).
 			Legend(tableLegend("lastNotNull")).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(netRealNics)}).
 			Targets(targets(
-				query(`rate(node_network_receive_multicast_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
+				query("receive_multicast", `rate(node_network_receive_multicast_total{instance="$node",job="$job"}[$__rate_interval]) > 0`).
 					IntervalFactor(2).LegendFormat("{{device}} - Receive multicast"),
 			)),
 		netPanelNullBase(230, "ARP Entries", at(12, 57, 12, 10)).
 			Targets(targets(
-				query(`node_arp_entries{instance="$node",job="$job"}`).
+				query("arp_entries", `node_arp_entries{instance="$node",job="$job"}`).
 					IntervalFactor(2).LegendFormat("{{ device }} - ARP entries"),
 			)),
 
@@ -84,7 +84,7 @@ func networkTraffic() section {
 			MinVizHeight(75).
 			Transformations([]dashboard.DataTransformerConfig{onlyFields(netRealNics)}).
 			Targets(targets(
-				query(`node_network_carrier{instance="$node",job="$job"}`).RefId("B").LegendFormat("{{device}} "),
+				query("carrier", `node_network_carrier{instance="$node",job="$job"}`).LegendFormat("{{device}} "),
 			)),
 	)
 }

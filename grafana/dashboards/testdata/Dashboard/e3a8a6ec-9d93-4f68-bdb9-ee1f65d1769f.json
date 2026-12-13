@@ -113,7 +113,7 @@
             },
             "expr": "(count(count by(cpu) (avg(sum by(mode) (rate(node_cpu_seconds_total{instance=\"$node\", job=\"$job\", mode=\"idle\", instance=\"$node\", job=\"$job\"}[$__rate_interval]))))) * 100) / count(count by(cpu) (node_cpu_seconds_total{instance=\"$node\", job=\"$job\"}))",
             "range": true,
-            "refId": "A"
+            "refId": "cpu_busy"
           }
         ],
         "title": "CPU Busy",
@@ -193,7 +193,7 @@
             },
             "expr": "avg(node_load5{instance=\"$node\",job=\"$job\"}) /  count(count(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}) by (cpu)) * 100",
             "range": true,
-            "refId": "A"
+            "refId": "load5"
           }
         ],
         "title": "Sys Load (5m avg)",
@@ -273,7 +273,7 @@
             },
             "expr": "avg(node_load15{instance=\"$node\",job=\"$job\"}) /  count(count(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}) by (cpu)) * 100",
             "range": true,
-            "refId": "A"
+            "refId": "load15"
           }
         ],
         "title": "Sys Load (15m avg)",
@@ -344,7 +344,7 @@
             "expr": "((node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_MemFree_bytes{instance=\"$node\",job=\"$job\"}) / (node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"} )) * 100",
             "hide": true,
             "range": true,
-            "refId": "A"
+            "refId": "used_with_cache"
           },
           {
             "datasource": {
@@ -353,7 +353,7 @@
             },
             "expr": "100 - ((node_memory_MemAvailable_bytes{instance=\"$node\",job=\"$job\"} * 100) / node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"})",
             "range": true,
-            "refId": "B"
+            "refId": "used"
           }
         ],
         "title": "RAM Used",
@@ -418,7 +418,7 @@
             },
             "expr": "((node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"}) / (node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} )) * 100",
             "range": true,
-            "refId": "A"
+            "refId": "swap_used"
           }
         ],
         "title": "SWAP Used",
@@ -498,7 +498,7 @@
             },
             "expr": "100 - (node_filesystem_free_bytes{instance=\"$node\", job=\"$job\", mountpoint=\"/\"} * 100) / node_filesystem_size_bytes{instance=\"$node\", job=\"$job\", mountpoint=\"/\"}",
             "range": true,
-            "refId": "A"
+            "refId": "root_used"
           }
         ],
         "title": "Root FS Used",
@@ -574,7 +574,7 @@
             },
             "expr": "count(count(node_cpu_seconds_total{instance=\"$node\",job=\"$job\"}) by (cpu))",
             "range": true,
-            "refId": "A"
+            "refId": "cores"
           }
         ],
         "title": "CPU Cores",
@@ -652,7 +652,7 @@
             "expr": "node_time_seconds{instance=\"$node\",job=\"$job\"} - node_boot_time_seconds{instance=\"$node\",job=\"$job\"}",
             "intervalFactor": 2,
             "range": true,
-            "refId": "A"
+            "refId": "uptime"
           }
         ],
         "title": "Uptime",
@@ -733,7 +733,7 @@
             },
             "expr": "node_filesystem_size_bytes{instance=\"$node\",job=\"$job\",mountpoint=\"/\",fstype!=\"rootfs\"}",
             "range": true,
-            "refId": "A"
+            "refId": "root_size"
           }
         ],
         "title": "RootFS Total",
@@ -810,7 +810,7 @@
             },
             "expr": "node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"}",
             "range": true,
-            "refId": "A"
+            "refId": "ram_total"
           }
         ],
         "title": "RAM Total",
@@ -887,7 +887,7 @@
             },
             "expr": "node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"}",
             "range": true,
-            "refId": "A"
+            "refId": "swap_total"
           }
         ],
         "title": "SWAP Total",
@@ -990,7 +990,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Inactive - Memory which has been less recently used.  It is more eligible to be reclaimed for other purposes",
                 "range": true,
-                "refId": "A"
+                "refId": "inactive"
               },
               {
                 "datasource": {
@@ -1001,7 +1001,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Active - Memory that has been used more recently and usually not reclaimed unless absolutely necessary",
                 "range": true,
-                "refId": "B"
+                "refId": "active"
               }
             ],
             "title": "Memory Active / Inactive",
@@ -1094,7 +1094,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Committed_AS - Amount of memory presently allocated on the system",
                 "range": true,
-                "refId": "A"
+                "refId": "committed_as"
               },
               {
                 "datasource": {
@@ -1105,7 +1105,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CommitLimit - Amount of  memory currently available to be allocated on the system",
                 "range": true,
-                "refId": "B"
+                "refId": "commitlimit"
               }
             ],
             "title": "Memory Commited",
@@ -1198,7 +1198,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Inactive_file - File-backed memory on inactive LRU list",
                 "range": true,
-                "refId": "A"
+                "refId": "inactive_file"
               },
               {
                 "datasource": {
@@ -1209,7 +1209,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Inactive_anon - Anonymous and swap cache on inactive LRU list, including tmpfs (shmem)",
                 "range": true,
-                "refId": "B"
+                "refId": "inactive_anon"
               },
               {
                 "datasource": {
@@ -1220,7 +1220,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Active_file - File-backed memory on active LRU list",
                 "range": true,
-                "refId": "C"
+                "refId": "active_file"
               },
               {
                 "datasource": {
@@ -1231,7 +1231,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Active_anon - Anonymous and swap cache on active least-recently-used (LRU) list, including tmpfs",
                 "range": true,
-                "refId": "D"
+                "refId": "active_anon"
               }
             ],
             "title": "Memory Active / Inactive Detail",
@@ -1324,7 +1324,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Writeback - Memory which is actively being written back to disk",
                 "range": true,
-                "refId": "A"
+                "refId": "writeback"
               },
               {
                 "datasource": {
@@ -1335,7 +1335,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "WritebackTmp - Memory used by FUSE for temporary writeback buffers",
                 "range": true,
-                "refId": "B"
+                "refId": "writebacktmp"
               },
               {
                 "datasource": {
@@ -1346,7 +1346,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Dirty - Memory which is waiting to get written back to the disk",
                 "range": true,
-                "refId": "C"
+                "refId": "dirty"
               }
             ],
             "title": "Memory Writeback and Dirty",
@@ -1439,7 +1439,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Mapped - Used memory in mapped pages files which have been mmaped, such as libraries",
                 "range": true,
-                "refId": "A"
+                "refId": "mapped"
               },
               {
                 "datasource": {
@@ -1450,7 +1450,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Shmem - Used shared memory (shared between several processes, thus including RAM disks)",
                 "range": true,
-                "refId": "B"
+                "refId": "shmem"
               },
               {
                 "datasource": {
@@ -1461,7 +1461,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "ShmemHugePages - Memory used by shared memory (shmem) and tmpfs allocated  with huge pages",
                 "range": true,
-                "refId": "C"
+                "refId": "shmemhugepages"
               },
               {
                 "datasource": {
@@ -1472,7 +1472,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "ShmemPmdMapped - Ammount of shared (shmem/tmpfs) memory backed by huge pages",
                 "range": true,
-                "refId": "D"
+                "refId": "shmempmdmapped"
               }
             ],
             "title": "Memory Shared and Mapped",
@@ -1565,7 +1565,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SUnreclaim - Part of Slab, that cannot be reclaimed on memory pressure",
                 "range": true,
-                "refId": "A"
+                "refId": "sunreclaim"
               },
               {
                 "datasource": {
@@ -1576,7 +1576,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SReclaimable - Part of Slab, that might be reclaimed, such as caches",
                 "range": true,
-                "refId": "B"
+                "refId": "sreclaimable"
               }
             ],
             "title": "Memory Slab",
@@ -1669,7 +1669,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "VmallocChunk - Largest contigious block of vmalloc area which is free",
                 "range": true,
-                "refId": "A"
+                "refId": "vmallocchunk"
               },
               {
                 "datasource": {
@@ -1680,7 +1680,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "VmallocTotal - Total size of vmalloc memory area",
                 "range": true,
-                "refId": "B"
+                "refId": "vmalloctotal"
               },
               {
                 "datasource": {
@@ -1691,7 +1691,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "VmallocUsed - Amount of vmalloc area which is used",
                 "range": true,
-                "refId": "C"
+                "refId": "vmallocused"
               }
             ],
             "title": "Memory Vmalloc",
@@ -1784,7 +1784,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Apps - Memory used by user-space applications",
                 "range": true,
-                "refId": "A"
+                "refId": "apps"
               },
               {
                 "datasource": {
@@ -1795,7 +1795,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "PageTables - Memory used to map between virtual and physical memory addresses",
                 "range": true,
-                "refId": "B"
+                "refId": "pagetables"
               },
               {
                 "datasource": {
@@ -1806,7 +1806,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SwapCache - Memory that keeps track of pages that have been fetched from swap but not yet been modified",
                 "range": true,
-                "refId": "C"
+                "refId": "swapcached"
               },
               {
                 "datasource": {
@@ -1817,7 +1817,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Slab - Memory used by the kernel to cache data structures for its own use (caches like inode, dentry, etc)",
                 "range": true,
-                "refId": "D"
+                "refId": "slab"
               },
               {
                 "datasource": {
@@ -1828,7 +1828,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Cache - Parked file data (file content) cache",
                 "range": true,
-                "refId": "E"
+                "refId": "cached"
               },
               {
                 "datasource": {
@@ -1839,7 +1839,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Buffers - Block device (e.g. harddisk) cache",
                 "range": true,
-                "refId": "F"
+                "refId": "buffers"
               },
               {
                 "datasource": {
@@ -1850,7 +1850,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Unused - Free memory unassigned",
                 "range": true,
-                "refId": "G"
+                "refId": "memfree"
               },
               {
                 "datasource": {
@@ -1861,7 +1861,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Swap - Swap space used",
                 "range": true,
-                "refId": "H"
+                "refId": "swap"
               },
               {
                 "datasource": {
@@ -1872,7 +1872,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Hardware Corrupted - Amount of RAM that the kernel identified as corrupted / not working",
                 "range": true,
-                "refId": "I"
+                "refId": "hardwarecorrupted"
               }
             ],
             "title": "Memory Stack",
@@ -1965,7 +1965,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "AnonHugePages - Memory in anonymous huge pages",
                 "range": true,
-                "refId": "A"
+                "refId": "anonhugepages"
               },
               {
                 "datasource": {
@@ -1976,7 +1976,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "AnonPages - Memory in user pages not backed by files",
                 "range": true,
-                "refId": "B"
+                "refId": "anonpages"
               }
             ],
             "title": "Memory Anonymous",
@@ -2069,7 +2069,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Bounce - Memory used for block device bounce buffers",
                 "range": true,
-                "refId": "A"
+                "refId": "bounce"
               }
             ],
             "title": "Memory Bounce",
@@ -2162,7 +2162,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "HugePages_Free - Huge pages in the pool that are not yet allocated",
                 "range": true,
-                "refId": "A"
+                "refId": "hugepages_free"
               },
               {
                 "datasource": {
@@ -2173,7 +2173,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "HugePages_Rsvd - Huge pages for which a commitment to allocate from the pool has been made, but no allocation has yet been made",
                 "range": true,
-                "refId": "B"
+                "refId": "hugepages_rsvd"
               },
               {
                 "datasource": {
@@ -2184,7 +2184,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "HugePages_Surp - Huge pages in the pool above the value in /proc/sys/vm/nr_hugepages",
                 "range": true,
-                "refId": "C"
+                "refId": "hugepages_surp"
               }
             ],
             "title": "Memory HugePages Counter",
@@ -2277,7 +2277,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "KernelStack - Kernel memory stack. This is not reclaimable",
                 "range": true,
-                "refId": "A"
+                "refId": "kernelstack"
               },
               {
                 "datasource": {
@@ -2288,7 +2288,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "PerCPU - Per CPU memory allocated dynamically by loadable modules",
                 "range": true,
-                "refId": "B"
+                "refId": "percpu"
               }
             ],
             "title": "Memory Kernel / CPU",
@@ -2381,7 +2381,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "DirectMap1G - Amount of pages mapped as this size",
                 "range": true,
-                "refId": "A"
+                "refId": "directmap1g"
               },
               {
                 "datasource": {
@@ -2392,7 +2392,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "DirectMap2M - Amount of pages mapped as this size",
                 "range": true,
-                "refId": "B"
+                "refId": "directmap2m"
               },
               {
                 "datasource": {
@@ -2403,7 +2403,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "DirectMap4K - Amount of pages mapped as this size",
                 "range": true,
-                "refId": "C"
+                "refId": "directmap4k"
               }
             ],
             "title": "Memory DirectMap",
@@ -2496,7 +2496,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "HugePages - Total size of the pool of huge pages",
                 "range": true,
-                "refId": "A"
+                "refId": "hugepages_total"
               },
               {
                 "datasource": {
@@ -2507,7 +2507,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Hugepagesize - Huge Page size",
                 "range": true,
-                "refId": "B"
+                "refId": "hugepagesize"
               }
             ],
             "title": "Memory HugePages Size",
@@ -2600,7 +2600,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "NFS Unstable - Memory in NFS pages sent to the server, but not yet commited to the storage",
                 "range": true,
-                "refId": "A"
+                "refId": "nfs_unstable"
               }
             ],
             "title": "Memory NFS",
@@ -2693,7 +2693,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Unevictable - Amount of unevictable memory that can't be swapped out for a variety of reasons",
                 "range": true,
-                "refId": "A"
+                "refId": "unevictable"
               },
               {
                 "datasource": {
@@ -2704,7 +2704,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "MLocked - Size of pages locked to memory using the mlock() system call",
                 "range": true,
-                "refId": "B"
+                "refId": "mlocked"
               }
             ],
             "title": "Memory Unevictable and MLocked",
@@ -2974,7 +2974,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "System - Processes executing in kernel mode",
                 "range": true,
-                "refId": "A"
+                "refId": "system"
               },
               {
                 "datasource": {
@@ -2985,7 +2985,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "User - Normal processes executing in user mode",
                 "range": true,
-                "refId": "B"
+                "refId": "user"
               },
               {
                 "datasource": {
@@ -2996,7 +2996,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Nice - Niced processes executing in user mode",
                 "range": true,
-                "refId": "C"
+                "refId": "nice"
               },
               {
                 "datasource": {
@@ -3007,7 +3007,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Idle - Waiting for something to happen",
                 "range": true,
-                "refId": "D"
+                "refId": "idle"
               },
               {
                 "datasource": {
@@ -3018,7 +3018,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Iowait - Waiting for I/O to complete",
                 "range": true,
-                "refId": "E"
+                "refId": "iowait"
               },
               {
                 "datasource": {
@@ -3029,7 +3029,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Irq - Servicing interrupts",
                 "range": true,
-                "refId": "F"
+                "refId": "irq"
               },
               {
                 "datasource": {
@@ -3040,7 +3040,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Softirq - Servicing softirqs",
                 "range": true,
-                "refId": "G"
+                "refId": "softirq"
               },
               {
                 "datasource": {
@@ -3051,7 +3051,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Steal - Time spent in other operating systems when running in a virtualized environment",
                 "range": true,
-                "refId": "H"
+                "refId": "steal"
               },
               {
                 "datasource": {
@@ -3062,7 +3062,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Guest - Time spent running a virtual CPU for a guest operating system",
                 "range": true,
-                "refId": "I"
+                "refId": "guest"
               }
             ],
             "title": "CPU",
@@ -3154,7 +3154,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Processes forks second",
                 "range": true,
-                "refId": "A"
+                "refId": "forks"
               }
             ],
             "title": "Processes  Forks",
@@ -3246,7 +3246,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Processes blocked waiting for I/O to complete",
                 "range": true,
-                "refId": "A"
+                "refId": "blocked"
               },
               {
                 "datasource": {
@@ -3257,7 +3257,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Processes in runnable state",
                 "range": true,
-                "refId": "B"
+                "refId": "running"
               }
             ],
             "title": "Processes Status",
@@ -3349,7 +3349,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CPU {{ cpu }} - seconds spent running a process",
                 "range": true,
-                "refId": "A"
+                "refId": "running"
               },
               {
                 "datasource": {
@@ -3360,7 +3360,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CPU {{ cpu }} - seconds spent by processing waiting for this CPU",
                 "range": true,
-                "refId": "B"
+                "refId": "waiting"
               }
             ],
             "title": "Process schedule stats Running / Waiting",
@@ -3466,7 +3466,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Context switches",
                 "range": true,
-                "refId": "A"
+                "refId": "context_switches"
               },
               {
                 "datasource": {
@@ -3477,7 +3477,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Interrupts",
                 "range": true,
-                "refId": "B"
+                "refId": "interrupts"
               }
             ],
             "title": "Context Switches / Interrupts",
@@ -3569,7 +3569,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "Load 1m",
                 "range": true,
-                "refId": "A"
+                "refId": "load1"
               },
               {
                 "datasource": {
@@ -3580,7 +3580,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "Load 5m",
                 "range": true,
-                "refId": "B"
+                "refId": "load5"
               },
               {
                 "datasource": {
@@ -3591,7 +3591,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "Load 15m",
                 "range": true,
-                "refId": "C"
+                "refId": "load15"
               }
             ],
             "title": "System Load",
@@ -3683,7 +3683,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Entropy available to random number generators",
                 "range": true,
-                "refId": "A"
+                "refId": "entropy"
               }
             ],
             "title": "Entropy",
@@ -3775,7 +3775,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CPU {{ cpu }}",
                 "range": true,
-                "refId": "A"
+                "refId": "timeslices"
               }
             ],
             "title": "Schedule timeslices executed by each cpu",
@@ -4210,7 +4210,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - Reads completed",
                 "range": true,
-                "refId": "A"
+                "refId": "reads_completed"
               },
               {
                 "datasource": {
@@ -4221,7 +4221,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Writes completed",
                 "range": true,
-                "refId": "B"
+                "refId": "writes_completed"
               }
             ],
             "title": "Disk IOps Completed",
@@ -4327,7 +4327,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}}",
                 "range": true,
-                "refId": "A"
+                "refId": "utilization"
               }
             ],
             "title": "I/O Utilization",
@@ -4446,7 +4446,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - IO",
                 "range": true,
-                "refId": "A"
+                "refId": "io"
               },
               {
                 "datasource": {
@@ -4457,7 +4457,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - discard",
                 "range": true,
-                "refId": "B"
+                "refId": "discard"
               }
             ],
             "title": "Time Spent Doing I/Os",
@@ -4550,7 +4550,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} ",
                 "range": true,
-                "refId": "A"
+                "refId": "read"
               }
             ],
             "title": "I/O Usage Read",
@@ -4643,7 +4643,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} ",
                 "range": true,
-                "refId": "B"
+                "refId": "written"
               }
             ],
             "title": "I/O Usage Write",
@@ -4736,7 +4736,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Read merged",
                 "range": true,
-                "refId": "A"
+                "refId": "read_merged"
               },
               {
                 "datasource": {
@@ -4747,7 +4747,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Write merged",
                 "range": true,
-                "refId": "B"
+                "refId": "write_merged"
               }
             ],
             "title": "Disk R/W Merged",
@@ -5182,7 +5182,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - Read bytes",
                 "range": true,
-                "refId": "A"
+                "refId": "read"
               },
               {
                 "datasource": {
@@ -5193,7 +5193,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Written bytes",
                 "range": true,
-                "refId": "B"
+                "refId": "written"
               }
             ],
             "title": "Disk R/W Data",
@@ -5627,7 +5627,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - r_await",
                 "range": true,
-                "refId": "A"
+                "refId": "read_await"
               },
               {
                 "datasource": {
@@ -5638,7 +5638,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - w_await",
                 "range": true,
-                "refId": "B"
+                "refId": "write_await"
               }
             ],
             "title": "Disk Average Wait Time",
@@ -5730,7 +5730,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}}",
                 "range": true,
-                "refId": "A"
+                "refId": "weighted_io"
               }
             ],
             "title": "Average Queue Size",
@@ -5822,7 +5822,7 @@
                 "intervalFactor": 4,
                 "legendFormat": "{{device}} - IO now",
                 "range": true,
-                "refId": "A"
+                "refId": "io_now"
               }
             ],
             "title": "Instantaneous Queue Size",
@@ -5910,7 +5910,7 @@
             "intervalFactor": 2,
             "legendFormat": "{{pool}}",
             "range": true,
-            "refId": "A"
+            "refId": "used"
           }
         ],
         "title": "ZFS Pools Available Space",
@@ -6003,7 +6003,7 @@
             "expr": "node_zfs_arc_demand_metadata_hits{instance=\"$node\"}/10000",
             "legendFormat": "Hit",
             "range": true,
-            "refId": "A"
+            "refId": "hits"
           },
           {
             "datasource": {
@@ -6013,7 +6013,7 @@
             "expr": "node_zfs_arc_demand_metadata_misses{instance=\"$node\"}/10000",
             "legendFormat": "MIss",
             "range": true,
-            "refId": "B"
+            "refId": "misses"
           }
         ],
         "title": "ARC Requests Demand Metadata",
@@ -6106,7 +6106,7 @@
             "expr": "node_zfs_arc_prefetch_data_hits{instance=\"$node\"}/1000000",
             "legendFormat": "Hit",
             "range": true,
-            "refId": "A"
+            "refId": "hits"
           },
           {
             "datasource": {
@@ -6116,7 +6116,7 @@
             "expr": "node_zfs_arc_prefetch_data_misses{instance=\"$node\"}/1000000",
             "legendFormat": "MIss",
             "range": true,
-            "refId": "B"
+            "refId": "misses"
           }
         ],
         "title": "ARC Requests Prefetch Data",
@@ -6208,7 +6208,7 @@
             "expr": "node_zfs_arc_size{instance=\"$node\"}",
             "legendFormat": "Arc",
             "range": true,
-            "refId": "A"
+            "refId": "arc"
           },
           {
             "datasource": {
@@ -6218,7 +6218,7 @@
             "expr": "node_zfs_arc_l2_asize{instance=\"$node\"}",
             "legendFormat": "l2",
             "range": true,
-            "refId": "B"
+            "refId": "l2arc"
           }
         ],
         "title": "ARC Size",
@@ -6311,7 +6311,7 @@
             "expr": "node_zfs_arc_demand_data_hits{instance=\"$node\"}/1000000",
             "legendFormat": "Hit",
             "range": true,
-            "refId": "A"
+            "refId": "hits"
           },
           {
             "datasource": {
@@ -6321,7 +6321,7 @@
             "expr": "node_zfs_arc_demand_data_misses{instance=\"$node\"}/1000000",
             "legendFormat": "MIss",
             "range": true,
-            "refId": "B"
+            "refId": "misses"
           }
         ],
         "title": "ARC Requests Demand Data",
@@ -6414,7 +6414,7 @@
             "expr": "node_zfs_arc_prefetch_metadata_hits{instance=\"$node\"}/10000",
             "legendFormat": "Hit",
             "range": true,
-            "refId": "A"
+            "refId": "hits"
           },
           {
             "datasource": {
@@ -6424,7 +6424,7 @@
             "expr": "node_zfs_arc_prefetch_metadata_misses{instance=\"$node\"}/10000",
             "legendFormat": "MIss",
             "range": true,
-            "refId": "B"
+            "refId": "misses"
           }
         ],
         "title": "ARC Requests Prefetch Metadata",
@@ -6534,7 +6534,7 @@
             "instant": true,
             "legendFormat": "{{pool}}",
             "range": false,
-            "refId": "A"
+            "refId": "health"
           }
         ],
         "title": "zpool health",
@@ -6718,7 +6718,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Receive",
                 "range": true,
-                "refId": "A"
+                "refId": "receive"
               },
               {
                 "datasource": {
@@ -6729,7 +6729,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Transmit",
                 "range": true,
-                "refId": "B"
+                "refId": "transmit"
               }
             ],
             "title": "Network Traffic",
@@ -6914,7 +6914,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Receive",
                 "range": true,
-                "refId": "A"
+                "refId": "receive"
               },
               {
                 "datasource": {
@@ -6925,7 +6925,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Transmit",
                 "range": true,
-                "refId": "B"
+                "refId": "transmit"
               }
             ],
             "title": "Network Traffic by Packets",
@@ -7030,7 +7030,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Receive drop",
                 "range": true,
-                "refId": "A"
+                "refId": "receive_drop"
               },
               {
                 "datasource": {
@@ -7041,7 +7041,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Transmit drop",
                 "range": true,
-                "refId": "B"
+                "refId": "transmit_drop"
               }
             ],
             "title": "Network Traffic Drop",
@@ -7147,7 +7147,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{ device }} - Speed",
                 "range": true,
-                "refId": "A"
+                "refId": "speed"
               }
             ],
             "title": "Speed",
@@ -7251,7 +7251,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{device}} - Receive multicast",
                 "range": true,
-                "refId": "A"
+                "refId": "receive_multicast"
               }
             ],
             "title": "Network Traffic Multicast",
@@ -7352,7 +7352,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{ device }} - ARP entries",
                 "range": true,
-                "refId": "A"
+                "refId": "arp_entries"
               }
             ],
             "title": "ARP Entries",
@@ -7413,7 +7413,7 @@
                 "expr": "node_network_carrier{instance=\"$node\",job=\"$job\"}",
                 "legendFormat": "{{device}} ",
                 "range": true,
-                "refId": "B"
+                "refId": "carrier"
               }
             ],
             "title": "Physical Link State",
@@ -7529,7 +7529,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCP_alloc - Allocated sockets",
                 "range": true,
-                "refId": "A"
+                "refId": "tcp_alloc"
               },
               {
                 "datasource": {
@@ -7540,7 +7540,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCP_inuse - Tcp sockets currently in use",
                 "range": true,
-                "refId": "B"
+                "refId": "tcp_inuse"
               },
               {
                 "datasource": {
@@ -7552,7 +7552,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCP_mem - Used memory for tcp",
                 "range": true,
-                "refId": "C"
+                "refId": "tcp_mem"
               },
               {
                 "datasource": {
@@ -7563,7 +7563,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCP_orphan - Orphan sockets",
                 "range": true,
-                "refId": "D"
+                "refId": "tcp_orphan"
               },
               {
                 "datasource": {
@@ -7574,7 +7574,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCP_tw - Sockets wating close",
                 "range": true,
-                "refId": "E"
+                "refId": "tcp_tw"
               }
             ],
             "title": "Sockstat TCP",
@@ -7666,7 +7666,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "UDPLITE_inuse - Udplite sockets currently in use",
                 "range": true,
-                "refId": "A"
+                "refId": "udplite_inuse"
               },
               {
                 "datasource": {
@@ -7677,7 +7677,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "UDP_inuse - Udp sockets currently in use",
                 "range": true,
-                "refId": "B"
+                "refId": "udp_inuse"
               },
               {
                 "datasource": {
@@ -7688,7 +7688,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "UDP_mem - Used memory for udp",
                 "range": true,
-                "refId": "C"
+                "refId": "udp_mem"
               }
             ],
             "title": "Sockstat UDP",
@@ -7780,7 +7780,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "Sockets_used - Sockets currently in use",
                 "range": true,
-                "refId": "A"
+                "refId": "sockets_used"
               }
             ],
             "title": "Sockstat Used",
@@ -7873,7 +7873,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "mem_bytes - TCP sockets in that state",
                 "range": true,
-                "refId": "A"
+                "refId": "tcp_mem_bytes"
               },
               {
                 "datasource": {
@@ -7884,7 +7884,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "mem_bytes - UDP sockets in that state",
                 "range": true,
-                "refId": "B"
+                "refId": "udp_mem_bytes"
               }
             ],
             "title": "Sockstat Memory Size",
@@ -7976,7 +7976,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "FRAG_inuse - Frag sockets currently in use",
                 "range": true,
-                "refId": "A"
+                "refId": "frag_inuse"
               },
               {
                 "datasource": {
@@ -7987,7 +7987,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "FRAG_memory - Used memory for frag",
                 "range": true,
-                "refId": "B"
+                "refId": "frag_memory"
               },
               {
                 "datasource": {
@@ -7998,7 +7998,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "RAW_inuse - Raw sockets currently in use",
                 "range": true,
-                "refId": "C"
+                "refId": "raw_inuse"
               }
             ],
             "title": "Sockstat FRAG / RAW",
@@ -8105,7 +8105,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InOctets - Received octets",
                 "range": true,
-                "refId": "A"
+                "refId": "ipext_inoctets"
               },
               {
                 "datasource": {
@@ -8116,7 +8116,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "OutOctets - Sent octets",
                 "range": true,
-                "refId": "B"
+                "refId": "ipext_outoctets"
               }
             ],
             "title": "Netstat IP In / Out Octets",
@@ -8208,7 +8208,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InErrors - Messages which the entity received but determined as having ICMP-specific errors (bad ICMP checksums, bad length, etc.)",
                 "range": true,
-                "refId": "A"
+                "refId": "icmp_inerrors"
               }
             ],
             "title": "ICMP Errors",
@@ -8300,7 +8300,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InMsgs -  Messages which the entity received. Note that this counter includes all those counted by icmpInErrors",
                 "range": true,
-                "refId": "A"
+                "refId": "icmp_inmsgs"
               },
               {
                 "datasource": {
@@ -8311,7 +8311,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "OutMsgs - Messages which this entity attempted to send. Note that this counter includes all those counted by icmpOutErrors",
                 "range": true,
-                "refId": "B"
+                "refId": "icmp_outmsgs"
               }
             ],
             "title": "ICMP In / Out",
@@ -8403,7 +8403,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InErrors - UDP Datagrams that could not be delivered to an application",
                 "range": true,
-                "refId": "A"
+                "refId": "udp_inerrors"
               },
               {
                 "datasource": {
@@ -8414,7 +8414,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "NoPorts - UDP Datagrams received on a port with no listener",
                 "range": true,
-                "refId": "B"
+                "refId": "udp_noports"
               },
               {
                 "datasource": {
@@ -8424,7 +8424,7 @@
                 "expr": "rate(node_netstat_UdpLite_InErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
                 "legendFormat": "InErrors Lite - UDPLite Datagrams that could not be delivered to an application",
                 "range": true,
-                "refId": "C"
+                "refId": "udplite_inerrors"
               },
               {
                 "datasource": {
@@ -8435,7 +8435,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "RcvbufErrors - UDP buffer errors received",
                 "range": true,
-                "refId": "D"
+                "refId": "udp_rcvbuferrors"
               },
               {
                 "datasource": {
@@ -8446,7 +8446,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SndbufErrors - UDP buffer errors send",
                 "range": true,
-                "refId": "E"
+                "refId": "udp_sndbuferrors"
               }
             ],
             "title": "UDP Errors",
@@ -8538,7 +8538,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InDatagrams - Datagrams received",
                 "range": true,
-                "refId": "A"
+                "refId": "udp_indatagrams"
               },
               {
                 "datasource": {
@@ -8549,7 +8549,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "OutDatagrams - Datagrams sent",
                 "range": true,
-                "refId": "B"
+                "refId": "udp_outdatagrams"
               }
             ],
             "title": "UDP In / Out",
@@ -8641,7 +8641,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "ListenOverflows - Times the listen queue of a socket overflowed",
                 "range": true,
-                "refId": "A"
+                "refId": "tcpext_listenoverflows"
               },
               {
                 "datasource": {
@@ -8652,7 +8652,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "ListenDrops - SYNs to LISTEN sockets ignored",
                 "range": true,
-                "refId": "B"
+                "refId": "tcpext_listendrops"
               },
               {
                 "datasource": {
@@ -8663,7 +8663,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "TCPSynRetrans - SYN-SYN/ACK retransmits to break down retransmissions in SYN, fast/timeout retransmits",
                 "range": true,
-                "refId": "C"
+                "refId": "tcpext_tcpsynretrans"
               },
               {
                 "datasource": {
@@ -8673,7 +8673,7 @@
                 "expr": "rate(node_netstat_Tcp_RetransSegs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
                 "legendFormat": "RetransSegs - Segments retransmitted - that is, the number of TCP segments transmitted containing one or more previously transmitted octets",
                 "range": true,
-                "refId": "D"
+                "refId": "tcp_retranssegs"
               },
               {
                 "datasource": {
@@ -8683,7 +8683,7 @@
                 "expr": "rate(node_netstat_Tcp_InErrs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
                 "legendFormat": "InErrs - Segments received in error (e.g., bad TCP checksums)",
                 "range": true,
-                "refId": "E"
+                "refId": "tcp_inerrs"
               }
             ],
             "title": "TCP Errors",
@@ -8775,7 +8775,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "InSegs - Segments received, including those received in error. This count includes segments received on currently established connections",
                 "range": true,
-                "refId": "A"
+                "refId": "tcp_insegs"
               },
               {
                 "datasource": {
@@ -8786,7 +8786,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "OutSegs - Segments sent, including those on current connections but excluding those containing only retransmitted octets",
                 "range": true,
-                "refId": "B"
+                "refId": "tcp_outsegs"
               }
             ],
             "title": "TCP In / Out",
@@ -8878,7 +8878,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SyncookiesFailed - Invalid SYN cookies received",
                 "range": true,
-                "refId": "A"
+                "refId": "tcpext_syncookiesfailed"
               },
               {
                 "datasource": {
@@ -8889,7 +8889,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SyncookiesRecv - SYN cookies received",
                 "range": true,
-                "refId": "B"
+                "refId": "tcpext_syncookiesrecv"
               },
               {
                 "datasource": {
@@ -8900,7 +8900,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "SyncookiesSent - SYN cookies sent",
                 "range": true,
-                "refId": "C"
+                "refId": "tcpext_syncookiessent"
               }
             ],
             "title": "TCP SynCookie",
@@ -8992,7 +8992,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CurrEstab - TCP connections for which the current state is either ESTABLISHED or CLOSE- WAIT",
                 "range": true,
-                "refId": "A"
+                "refId": "established"
               },
               {
                 "datasource": {
@@ -9003,7 +9003,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "MaxConn - Limit on the total number of TCP connections the entity can support (Dinamic is \"-1\")",
                 "range": true,
-                "refId": "B"
+                "refId": "max_connections"
               }
             ],
             "title": "TCP Connections",
@@ -9095,7 +9095,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "ActiveOpens - TCP connections that have made a direct transition to the SYN-SENT state from the CLOSED state",
                 "range": true,
-                "refId": "A"
+                "refId": "tcp_activeopens"
               },
               {
                 "datasource": {
@@ -9106,7 +9106,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "PassiveOpens - TCP connections that have made a direct transition to the SYN-RCVD state from the LISTEN state",
                 "range": true,
-                "refId": "B"
+                "refId": "tcp_passiveopens"
               }
             ],
             "title": "TCP Direct Transition",
@@ -9184,7 +9184,7 @@
                 "expr": "ipmi_temperature_celsius{instance=\"$node\"}",
                 "legendFormat": "{{name}}",
                 "range": true,
-                "refId": "A"
+                "refId": "temperature"
               }
             ],
             "title": "RAM Temperature",
@@ -9259,7 +9259,7 @@
                 "expr": "node_ipmi_speed_rpm{instance=\"$node\"}",
                 "legendFormat": "{{sensor}}",
                 "range": true,
-                "refId": "A"
+                "refId": "fan_speed"
               }
             ],
             "title": "Fan Speed",
@@ -9320,7 +9320,7 @@
                 "expr": "ipmi_voltage_volts{instance=\"$node\"}",
                 "legendFormat": "{{name}}",
                 "range": true,
-                "refId": "A"
+                "refId": "voltage"
               }
             ],
             "title": "Voltage",
@@ -9394,7 +9394,7 @@
                 "expr": "smartmon_temperature_celsius_raw_value",
                 "legendFormat": "{{disk}}",
                 "range": true,
-                "refId": "A"
+                "refId": "smart_temperature"
               },
               {
                 "datasource": {
@@ -9404,7 +9404,7 @@
                 "expr": "nvme_temperature_celsius",
                 "legendFormat": "{{device}}",
                 "range": true,
-                "refId": "B"
+                "refId": "nvme_temperature"
               }
             ],
             "title": "Disk Temperature",
@@ -9548,7 +9548,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "{{ chip }} {{ sensor }}",
                 "range": true,
-                "refId": "A"
+                "refId": "hwmon_temperature"
               },
               {
                 "datasource": {
@@ -9559,7 +9559,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CPU Critical Temperature",
                 "range": true,
-                "refId": "B"
+                "refId": "cpu_critical"
               },
               {
                 "datasource": {
@@ -9570,7 +9570,7 @@
                 "intervalFactor": 2,
                 "legendFormat": "CPU Max Temperature",
                 "range": true,
-                "refId": "D"
+                "refId": "cpu_max"
               },
               {
                 "datasource": {
@@ -9580,7 +9580,7 @@
                 "expr": "node_ipmi_temperature_celsius",
                 "legendFormat": "{{sensor}}",
                 "range": true,
-                "refId": "C"
+                "refId": "ipmi_temperature"
               }
             ],
             "title": "CPU Temperature",
@@ -9709,7 +9709,7 @@
                 "expr": "sum(irate(libvirt_domain_info_cpu_time_seconds_total{instance=~\"$node\"}[5m]))",
                 "legendFormat": "CPU Time seconds",
                 "range": true,
-                "refId": "A"
+                "refId": "cpu_time"
               }
             ],
             "title": "CPU Time seconds",
@@ -9804,7 +9804,7 @@
                 "expr": "sum(libvirt_domain_info_memory_usage_bytes{instance=\"$node\"})",
                 "legendFormat": "Memory Usage",
                 "range": true,
-                "refId": "A"
+                "refId": "memory_usage"
               },
               {
                 "datasource": {
@@ -9814,7 +9814,7 @@
                 "expr": "sum(libvirt_domain_info_maximum_memory_bytes{instance=\"$node\"})",
                 "legendFormat": "Maxumum Allocated Usage",
                 "range": true,
-                "refId": "B"
+                "refId": "maximum_memory"
               }
             ],
             "title": "Memory Usage",
@@ -9915,7 +9915,7 @@
                 "expr": "libvirt_domain_info_memory_usage_bytes{instance=\"$node\"} / libvirt_domain_info_maximum_memory_bytes{instance=\"$node\"}",
                 "legendFormat": "{{domain}}",
                 "range": true,
-                "refId": "A"
+                "refId": "memory_used"
               }
             ],
             "title": "Percentage memory used",
@@ -9975,7 +9975,7 @@
                 "expr": "libvirt_domain_info_virtual_cpus{instance=\"$node\"}",
                 "legendFormat": "{{domain}}",
                 "range": true,
-                "refId": "A"
+                "refId": "vcpus"
               }
             ],
             "title": "vCPU Allocation",
@@ -10072,7 +10072,7 @@
                 "expr": "sum(irate(libvirt_domain_block_stats_read_requests_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "Read Requests",
                 "range": true,
-                "refId": "A"
+                "refId": "read_requests"
               },
               {
                 "datasource": {
@@ -10082,7 +10082,7 @@
                 "expr": "sum(irate(libvirt_domain_block_stats_write_requests_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "Write  Requests",
                 "range": true,
-                "refId": "B"
+                "refId": "write_requests"
               }
             ],
             "title": "Block Read/Write Request",
@@ -10179,7 +10179,7 @@
                 "expr": "sum(irate(libvirt_domain_block_stats_read_bytes_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "Read",
                 "range": true,
-                "refId": "A"
+                "refId": "read"
               },
               {
                 "datasource": {
@@ -10189,7 +10189,7 @@
                 "expr": "sum(irate(libvirt_domain_block_stats_write_bytes_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "Write ",
                 "range": true,
-                "refId": "B"
+                "refId": "write"
               }
             ],
             "title": "Block Read/Write Bytes",
@@ -10250,7 +10250,7 @@
                 "expr": "libvirt_domain_state_code{instance=\"$node\"}",
                 "legendFormat": "{{domain}}",
                 "range": true,
-                "refId": "A"
+                "refId": "state"
               }
             ],
             "title": "Domain Status",
@@ -10354,7 +10354,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_receive_bytes_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "RX ",
                 "range": true,
-                "refId": "A"
+                "refId": "rx"
               },
               {
                 "datasource": {
@@ -10364,7 +10364,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_transmit_bytes_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "TX",
                 "range": true,
-                "refId": "B"
+                "refId": "tx"
               }
             ],
             "title": "interface_stats_bytes",
@@ -10463,7 +10463,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_receive_packets_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "RX Packets",
                 "range": true,
-                "refId": "A"
+                "refId": "rx_packets"
               },
               {
                 "datasource": {
@@ -10473,7 +10473,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_transmit_packets_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "TX Packets",
                 "range": true,
-                "refId": "B"
+                "refId": "tx_packets"
               }
             ],
             "title": "Interface PPS",
@@ -10572,7 +10572,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_receive_drops_total{instance=\"$node\"}[5m]))",
                 "legendFormat": "RX Drop",
                 "range": true,
-                "refId": "A"
+                "refId": "rx_drop"
               },
               {
                 "datasource": {
@@ -10582,7 +10582,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_transmit_drops_total{instance=\"$node\"} [5m]))",
                 "legendFormat": "TX Drop",
                 "range": true,
-                "refId": "C"
+                "refId": "tx_drop"
               },
               {
                 "datasource": {
@@ -10592,7 +10592,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_receive_errors_total{instance=\"$node\"} [5m]))",
                 "legendFormat": "RX Error",
                 "range": true,
-                "refId": "D"
+                "refId": "rx_error"
               },
               {
                 "datasource": {
@@ -10602,7 +10602,7 @@
                 "expr": "sum(irate(libvirt_domain_interface_stats_transmit_errors_total{instance=\"$node\"} [5m]))",
                 "legendFormat": "TX Error",
                 "range": true,
-                "refId": "B"
+                "refId": "tx_error"
               }
             ],
             "title": "Interface Error/Drop",

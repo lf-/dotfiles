@@ -17,25 +17,25 @@ func hardwareMisc() section {
 			ShowThresholdMarkers(false).
 			WithTransformation(onlyFields(`.*DIMM.*`)).
 			WithTransformation(renameFields(`(.*)DIMM(.*) TEMP`, `DIMM $2`)).
-			Targets(targets(query(`ipmi_temperature_celsius{instance="$node"}`).LegendFormat("{{name}}"))),
+			Targets(targets(query("temperature", `ipmi_temperature_celsius{instance="$node"}`).LegendFormat("{{name}}"))),
 		hwGauge(325, "Fan Speed", at(12, 38, 4, 10)).
 			Max(18975).
 			ColorScheme(colorBy(dashboard.FieldColorModeIdThresholds)).
 			Thresholds(thresholds(step(0, "green"))).
-			Targets(targets(query(`node_ipmi_speed_rpm{instance="$node"}`).LegendFormat("{{sensor}}"))),
+			Targets(targets(query("fan_speed", `node_ipmi_speed_rpm{instance="$node"}`).LegendFormat("{{sensor}}"))),
 		hwGauge(326, "Voltage", at(16, 38, 8, 10)).
 			ColorScheme(colorBy(dashboard.FieldColorModeIdThresholds)).
 			Thresholds(defaultThresholds).
 			WithTransformation(onlyFields(`^[A-Z].*`)).
-			Targets(targets(query(`ipmi_voltage_volts{instance="$node"}`).LegendFormat("{{name}}"))),
+			Targets(targets(query("voltage", `ipmi_voltage_volts{instance="$node"}`).LegendFormat("{{name}}"))),
 		hwGauge(158, "Disk Temperature", at(0, 48, 24, 10)).
 			Min(0).
 			Max(79).
 			Thresholds(temperatureScale).
 			ShowThresholdMarkers(false).
 			Targets(targets(
-				query(`smartmon_temperature_celsius_raw_value`).LegendFormat("{{disk}}"),
-				query(`nvme_temperature_celsius`).LegendFormat("{{device}}"),
+				query("smart_temperature", `smartmon_temperature_celsius_raw_value`).LegendFormat("{{disk}}"),
+				query("nvme_temperature", `nvme_temperature_celsius`).LegendFormat("{{device}}"),
 			)),
 
 		hwCPUTemperature(),
@@ -82,10 +82,10 @@ func hwCPUTemperature() *timeseries.PanelBuilder {
 		// CPU, so the IPMI `{{sensor}}` series (query C) never shows.
 		WithTransformation(onlyFields(`/^Time*|^CPU*/`)).
 		Targets(targets(
-			query(`node_hwmon_temp_celsius{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("{{ chip }} {{ sensor }}"),
-			query(`avg(node_hwmon_temp_crit_celsius{instance="$node", job="$job"})`).IntervalFactor(2).LegendFormat("CPU Critical Temperature"),
-			query(`avg(node_hwmon_temp_max_celsius{instance="$node", job="$job"})`).IntervalFactor(2).LegendFormat("CPU Max Temperature").RefId("D"),
-			query(`node_ipmi_temperature_celsius`).LegendFormat("{{sensor}}").RefId("C"),
+			query("hwmon_temperature", `node_hwmon_temp_celsius{instance="$node",job="$job"}`).IntervalFactor(2).LegendFormat("{{ chip }} {{ sensor }}"),
+			query("cpu_critical", `avg(node_hwmon_temp_crit_celsius{instance="$node", job="$job"})`).IntervalFactor(2).LegendFormat("CPU Critical Temperature"),
+			query("cpu_max", `avg(node_hwmon_temp_max_celsius{instance="$node", job="$job"})`).IntervalFactor(2).LegendFormat("CPU Max Temperature"),
+			query("ipmi_temperature", `node_ipmi_temperature_celsius`).LegendFormat("{{sensor}}"),
 		))
 }
 

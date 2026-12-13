@@ -60,7 +60,7 @@ func storageDisk() section {
 	return collapsed(row(339, "Storage Disk", 8),
 		graph(127, "I/O Utilization", at(0, 9, 12, 12)).
 			Targets(targets(
-				query(`rate(node_disk_io_time_seconds_total{instance="$node",job="$job",device=~"$diskdevices"} [$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}}"),
+				query("utilization", `rate(node_disk_io_time_seconds_total{instance="$node",job="$job",device=~"$diskdevices"} [$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}}"),
 			)),
 		graph(36, "Time Spent Doing I/Os", at(12, 9, 12, 12)).
 			Description("Percentage of elapsed time during which I/O requests were issued to the device (bandwidth utilization for the device). Device saturation occurs when this value is close to 100% for devices serving requests serially.  But for devices  serving requests in parallel, such as RAID arrays and modern SSDs, this number does not reflect their performance limits.").
@@ -73,24 +73,24 @@ func storageDisk() section {
 					Properties([]dashboard.DynamicConfigValue{{Id: "custom.hideFrom", Value: map[string]any{"legend": false, "tooltip": true, "viz": true}}}),
 			}).
 			Targets(targets(
-				query(`rate(node_disk_io_time_seconds_total{instance="$node",job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - IO"),
-				query(`rate(node_disk_discard_time_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - discard"),
+				query("io", `rate(node_disk_io_time_seconds_total{instance="$node",job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - IO"),
+				query("discard", `rate(node_disk_discard_time_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - discard"),
 			)),
 		graph(42, "I/O Usage Read", at(0, 21, 12, 12)).
 			Unit("bytes").
 			Targets(targets(
-				query(`rate(node_disk_read_bytes_total{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} "),
+				query("read", `rate(node_disk_read_bytes_total{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} "),
 			)),
 		graph(320, "I/O Usage Write", at(12, 21, 12, 12)).
 			Unit("bytes").
 			Targets(targets(
-				query(`rate(node_disk_written_bytes_total{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} ").RefId("B"),
+				query("written", `rate(node_disk_written_bytes_total{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} "),
 			)),
 		graph(133, "Disk R/W Merged", at(0, 33, 12, 10)).
 			Description("The number of read and write requests merged per second that were queued to the device").
 			Targets(targets(
-				query(`rate(node_disk_reads_merged_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Read merged"),
-				query(`rate(node_disk_writes_merged_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Write merged"),
+				query("read_merged", `rate(node_disk_reads_merged_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Read merged"),
+				query("write_merged", `rate(node_disk_writes_merged_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Write merged"),
 			)),
 		diskReadsBelowAxis(graph(33, "Disk R/W Data", at(12, 33, 12, 10))).
 			Description("The number of bytes read from or written to the device per second").
@@ -99,8 +99,8 @@ func storageDisk() section {
 			FillOpacity(20).ShowPoints(common.VisibilityModeNever).
 			Legend(diskLegend()).
 			Targets(targets(
-				query(`rate(node_disk_read_bytes_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - Read bytes"),
-				query(`rate(node_disk_written_bytes_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Written bytes"),
+				query("read", `rate(node_disk_read_bytes_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - Read bytes"),
+				query("written", `rate(node_disk_written_bytes_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - Written bytes"),
 			)),
 		// FIXME: the read query selects `device!~"$diskdevices"` while the
 		// write one and the divisor use `=~`, and no legend contains "Read",
@@ -114,15 +114,15 @@ func storageDisk() section {
 			Tooltip(common.NewVizTooltipOptionsBuilder().Mode(common.TooltipDisplayModeSingle).Sort(common.SortOrderNone)).
 			Legend(diskLegend()).
 			Targets(targets(
-				query(`rate(node_disk_read_time_seconds_total{instance="$node", job="$job", device!~"$diskdevices"}[$__rate_interval]) / rate(node_disk_reads_completed_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - r_await"),
-				query(`rate(node_disk_write_time_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval]) / rate(node_disk_writes_completed_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - w_await"),
+				query("read_await", `rate(node_disk_read_time_seconds_total{instance="$node", job="$job", device!~"$diskdevices"}[$__rate_interval]) / rate(node_disk_reads_completed_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - r_await"),
+				query("write_await", `rate(node_disk_write_time_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval]) / rate(node_disk_writes_completed_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(2).LegendFormat("{{device}} - w_await"),
 			)),
 		graph(35, "Average Queue Size", at(12, 43, 12, 10)).
 			Description("The average queue length of the requests that were issued to the device").
 			Thresholds(thresholds(baseStep("green"), step(80, "red"))).
 			Tooltip(common.NewVizTooltipOptionsBuilder().Mode(common.TooltipDisplayModeSingle).Sort(common.SortOrderNone)).
 			Targets(targets(
-				query(`rate(node_disk_io_time_weighted_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}}"),
+				query("weighted_io", `rate(node_disk_io_time_weighted_seconds_total{instance="$node", job="$job", device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}}"),
 			)),
 		// FIXME: io_now is a gauge, so rate() of it is not the number of
 		// outstanding requests the description promises.
@@ -131,7 +131,7 @@ func storageDisk() section {
 			Thresholds(thresholds(baseStep("green"), step(80, "red"))).
 			Tooltip(common.NewVizTooltipOptionsBuilder().Mode(common.TooltipDisplayModeSingle).Sort(common.SortOrderNone)).
 			Targets(targets(
-				query(`rate(node_disk_io_now{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - IO now"),
+				query("io_now", `rate(node_disk_io_now{instance="$node",job="$job",device=~"$diskdevices"}[$__rate_interval])`).IntervalFactor(4).LegendFormat("{{device}} - IO now"),
 			)),
 	)
 }
