@@ -57,7 +57,9 @@ let
 in
 {
   config = mkMerge [
-    (makeConfig { name = "tail-bot"; machineCreds = creds.machine.tail-bot; autobackupSet = "tail-bot-home"; uid = 1002; })
+    # tail-bot is gone, replaced by snow-bot, whose backups are yet to be set up.
+    # What tail-bot's took is still in tank/backup/zfs/tail-bot. uid 1002 was
+    # autobackup_tail-bot's.
     (makeConfig { name = "voracle"; machineCreds = creds.machine.voracle; autobackupSet = "cube"; uid = 1003; })
   ];
 }
