@@ -12,12 +12,12 @@
   },
   "spec": {
     "annotations": {
-      "description": "Disk replacement may be required!",
-      "summary": "ZFS zpool unhealthy on cube"
+      "description": "Disk replacement may be required! See `zpool status {{ $labels.pool }}` on cube.",
+      "summary": "zpool {{ $labels.pool }} on cube is {{ if eq $values.health.Value 0.0 }}ONLINE{{ else if eq $values.health.Value 1.0 }}DEGRADED{{ else if eq $values.health.Value 2.0 }}FAULTED{{ else if eq $values.health.Value 3.0 }}OFFLINE{{ else if eq $values.health.Value 4.0 }}UNAVAIL{{ else if eq $values.health.Value 5.0 }}REMOVED{{ else if eq $values.health.Value 6.0 }}SUSPENDED{{ else }}in health state {{ $values.health.Value }}{{ end }}"
     },
     "execErrState": "Error",
     "expressions": {
-      "A": {
+      "health": {
         "datasourceUID": "grafanacloud-prom",
         "model": {
           "datasource": {
@@ -31,14 +31,14 @@
           "legendFormat": "{{pool}}",
           "maxDataPoints": 43200,
           "range": false,
-          "refId": "A"
+          "refId": "health"
         },
         "relativeTimeRange": {
           "from": "24h0m0s",
           "to": "0s"
         }
       },
-      "C": {
+      "unhealthy": {
         "model": {
           "conditions": [
             {
@@ -54,17 +54,17 @@
             "type": "__expr__",
             "uid": "__expr__"
           },
-          "expression": "A",
+          "expression": "health",
           "intervalMs": 1000,
           "maxDataPoints": 43200,
-          "refId": "C",
+          "refId": "unhealthy",
           "type": "threshold"
         },
         "source": true
       }
     },
     "for": "1h0m0s",
-    "noDataState": "NoData",
+    "noDataState": "Ok",
     "notificationSettings": {
       "receiver": "jade",
       "type": "SimplifiedRouting"

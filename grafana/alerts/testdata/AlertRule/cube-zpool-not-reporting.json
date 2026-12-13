@@ -1,0 +1,81 @@
+{
+  "apiVersion": "rules.alerting.grafana.app/v1beta1",
+  "kind": "AlertRule",
+  "metadata": {
+    "annotations": {
+      "grafana.app/folder": "cffo56qo749hca"
+    },
+    "labels": {
+      "grafana.com/group": "Alarms"
+    },
+    "name": "cube-zpool-not-reporting"
+  },
+  "spec": {
+    "annotations": {
+      "description": "Either cube is down, its zfs exporter or Alloy isn't running (`up{job=\"prometheus.scrape.zfs\"}` says which), or the pool isn't imported. The disks may be fine; nothing is watching them.",
+      "summary": "cube isn't reporting the health of zpool {{ $labels.pool }}"
+    },
+    "execErrState": "Error",
+    "expressions": {
+      "missing": {
+        "datasourceUID": "grafanacloud-prom",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "absent(zfs_pool_health{job=\"prometheus.scrape.zfs\", pool=\"tank\"}) or absent(zfs_pool_health{job=\"prometheus.scrape.zfs\", pool=\"zroot\"})",
+          "format": "table",
+          "instant": true,
+          "intervalMs": 60000,
+          "legendFormat": "{{pool}}",
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "missing"
+        },
+        "relativeTimeRange": {
+          "from": "24h0m0s",
+          "to": "0s"
+        }
+      },
+      "not_reporting": {
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "missing",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "not_reporting",
+          "type": "threshold"
+        },
+        "source": true
+      }
+    },
+    "for": "1h0m0s",
+    "noDataState": "Ok",
+    "notificationSettings": {
+      "receiver": "jade",
+      "type": "SimplifiedRouting"
+    },
+    "panelRef": {
+      "dashboardUID": "e3a8a6ec-9d93-4f68-bdb9-ee1f65d1769f",
+      "panelID": 334
+    },
+    "title": "zpool not reporting",
+    "trigger": {
+      "interval": "1h"
+    }
+  }
+}

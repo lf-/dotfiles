@@ -49,6 +49,10 @@ func toJade() alertingv0alpha1.NotificationSettings {
 
 // instant is a Prometheus instant query over the stack's own Prometheus, one
 // series per row, as the alert rule editor writes them.
+//
+// A rule's ref ids show up wherever it's read, as the ref_id label of its
+// no-data and error alerts and in $values, so name them for what they hold
+// rather than leave the editor's A, B, C.
 func instant(refID, promql, legend string) alertingv0alpha1.Expression {
 	model, err := prometheus.NewDataqueryBuilder().
 		Datasource(common.DataSourceRef{Type: new("prometheus"), Uid: new(promUID)}).
