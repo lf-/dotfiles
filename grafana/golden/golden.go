@@ -20,7 +20,7 @@ import (
 type Manifest = map[string]any
 
 // Normalize returns the comparable part of a manifest: its apiVersion, kind,
-// name and spec, with every [accepted] difference removed.
+// name, placement and spec, with every [accepted] difference removed.
 func Normalize(m Manifest) Manifest {
 	out := Manifest{
 		"apiVersion": m["apiVersion"],
@@ -28,25 +28,63 @@ func Normalize(m Manifest) Manifest {
 		"spec":       normalize(where{}, m["spec"]),
 	}
 	if meta, ok := m["metadata"].(map[string]any); ok {
-		out["metadata"] = map[string]any{"name": meta["name"]}
+		out["metadata"] = identity(meta)
 	}
 	return out
 }
 
+// identity is the part of a manifest's metadata that says which resource it is
+// and where it lives: its name, its folder, and an alert rule's group. The
+// rest is the server's bookkeeping. The server also mirrors the folder into a
+// label, which says nothing the annotation doesn't.
+func identity(meta map[string]any) map[string]any {
+	out := map[string]any{"name": meta["name"]}
+	keep := func(field, key string) {
+		from, _ := meta[field].(map[string]any)
+		if v, _ := from[key].(string); v != "" {
+			to, _ := out[field].(map[string]any)
+			if to == nil {
+				to = map[string]any{}
+				out[field] = to
+			}
+			to[key] = v
+		}
+	}
+	keep("annotations", "grafana.app/folder")
+	keep("labels", "grafana.com/group")
+	return out
+}
+
 // where is a value's position: the object keys leading to it (array
-// elements contribute nothing), and the type of the innermost panel holding it.
+// elements contribute nothing), the type of the innermost panel holding it,
+// and the type of the alert rule expression holding it.
 type where struct {
 	path      []string
 	panelType string
+	exprType  string
 }
 
 func (w where) under(key string) where {
-	return where{path: append(slices.Clip(w.path), key), panelType: w.panelType}
+	w.path = append(slices.Clip(w.path), key)
+	return w
 }
 
 // in reports whether the innermost enclosing keys are exactly these.
 func (w where) in(keys ...string) bool {
 	return len(w.path) >= len(keys) && slices.Equal(w.path[len(w.path)-len(keys):], keys)
+}
+
+// inExprModel reports whether this is directly in an alert rule expression's
+// model, at expressions.<refId>.model.
+func (w where) inExprModel() bool {
+	n := len(w.path)
+	return n >= 3 && w.path[n-3] == "expressions" && w.path[n-1] == "model"
+}
+
+// inQuery reports whether this is directly in a datasource query: a panel's
+// target, or the model of an alert rule expression.
+func (w where) inQuery() bool {
+	return w.in("targets") || w.inExprModel()
 }
 
 type rule struct {
@@ -60,6 +98,7 @@ func keys(names ...string) func(string) bool {
 
 var (
 	uiBookkeeping    = keys("$$hashKey", "pluginVersion")
+	thresholdUnread  = keys("operator", "query", "reducer", "type")
 	queryEditorState = keys("disableTextWrap", "fullMetaSearch", "includeNullMetadata", "useBackend", "editorMode")
 	autoInterval     = keys("auto", "auto_count", "auto_min")
 	gaugeStyling     = keys("barShape", "barWidthFactor", "effects", "endpointMarker", "segmentCount", "segmentSpacing", "shape", "sparkline", "textMode")
@@ -67,7 +106,7 @@ var (
 
 // accepted is every difference the comparison ignores. Anything not covered
 // here shows up in Diff, which is the point: add to this list only what is
-// noise, and change the dashboard code for everything else.
+// noise, and change the resource's code for everything else.
 var accepted = []rule{
 	{
 		why: "written by the Grafana UI for its own bookkeeping",
@@ -78,7 +117,13 @@ var accepted = []rule{
 	{
 		why: "state of the query editor's UI, not of the query",
 		drop: func(w where, _ map[string]any, k string) bool {
-			return w.in("targets") && queryEditorState(k)
+			return w.inQuery() && queryEditorState(k)
+		},
+	},
+	{
+		why: "the alert rule editor writes a threshold's conditions in the shape of a classic condition's, and a threshold reads only the evaluators",
+		drop: func(w where, _ map[string]any, k string) bool {
+			return w.exprType == "threshold" && w.in("model", "conditions") && thresholdUnread(k)
 		},
 	},
 	{
@@ -90,7 +135,7 @@ var accepted = []rule{
 	{
 		why: "the Prometheus datasource's defaults for a query",
 		drop: func(w where, obj map[string]any, k string) bool {
-			if !w.in("targets") {
+			if !w.inQuery() {
 				return false
 			}
 			switch k {
@@ -208,8 +253,14 @@ func normalize(w where, v any) any {
 		if t, ok := v["type"].(string); ok && w.in("panels") {
 			w.panelType = t
 		}
+		if t, ok := v["type"].(string); ok && w.inExprModel() {
+			w.exprType = t
+		}
 		if w.in("targets") {
 			v = explicitRange(v)
+		}
+		if len(w.path) == 0 {
+			v = withoutPanelMirror(v)
 		}
 		// Children first, so a rule sees them as they'll compare: an object
 		// whose fields are all defaults is then empty.
@@ -245,6 +296,25 @@ func explicitRange(query map[string]any) map[string]any {
 	}
 	out := maps.Clone(query)
 	out["range"] = true
+	return out
+}
+
+// withoutPanelMirror removes from an alert rule the annotations that the
+// server writes from its panelRef, for rules made before panelRef existed, so
+// the code can state the link once. While they agree with panelRef they say
+// nothing more; once they disagree, that's a difference worth seeing.
+func withoutPanelMirror(spec map[string]any) map[string]any {
+	ref, _ := spec["panelRef"].(map[string]any)
+	annotations, _ := spec["annotations"].(map[string]any)
+	if ref == nil || annotations == nil ||
+		annotations["__dashboardUid__"] != ref["dashboardUID"] ||
+		annotations["__panelId__"] != fmt.Sprint(ref["panelID"]) {
+		return spec
+	}
+	out := maps.Clone(spec)
+	out["annotations"] = maps.Clone(annotations)
+	delete(out["annotations"].(map[string]any), "__dashboardUid__")
+	delete(out["annotations"].(map[string]any), "__panelId__")
 	return out
 }
 

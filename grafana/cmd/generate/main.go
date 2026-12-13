@@ -13,8 +13,10 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
+	"jade.fyi/grafana/alerts"
 	"jade.fyi/grafana/dashboards"
 )
 
@@ -45,7 +47,7 @@ func run(outDir string) error {
 // render builds every resource, keyed by the path it's written at.
 func render() (map[string][]byte, error) {
 	files := map[string][]byte{}
-	for _, builder := range dashboards.All() {
+	for _, builder := range slices.Concat(dashboards.All(), alerts.All()) {
 		manifest, err := builder.Build()
 		if err != nil {
 			return nil, fmt.Errorf("building manifest: %w", err)

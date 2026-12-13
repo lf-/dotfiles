@@ -1,0 +1,23 @@
+go_library(
+    name = "alerts",
+    package_name = "jade.fyi/grafana/alerts",
+    srcs = glob(["*.go"], exclude = ["*_test.go"]),
+    deps = [
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/alertingv0alpha1",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/cog",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/common",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/expr",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/prometheus",
+        "//third_party/go/deps:github.com/grafana/grafana-foundation-sdk/go/resource",
+    ],
+    visibility = ["PUBLIC"],
+)
+
+# Each rule against its snapshot in testdata/: see golden_test.go.
+go_test(
+    name = "alerts_test",
+    srcs = glob(["*_test.go"]),
+    embed_srcs = glob(["testdata/**"]),
+    target_under_test = ":alerts",
+    deps = ["//grafana/golden:golden"],
+)

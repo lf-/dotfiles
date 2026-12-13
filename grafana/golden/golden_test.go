@@ -120,6 +120,32 @@ func TestNormalize(t *testing.T) {
 			`{"panels": [{"repeat": "node", "repeatDirection": "h"}, {"repeatDirection": "h"}]}`,
 			`{"panels": [{"repeat": "node", "repeatDirection": "h"}, {}]}`,
 		},
+		{
+			"drops query editor state from an alert rule's query",
+			`{"expressions": {"A": {"model": {"expr": "up", "editorMode": "builder", "exemplar": false}}}}`,
+			`{"expressions": {"A": {"model": {"expr": "up"}}}}`,
+		},
+		{
+			"drops the annotations the server mirrors panelRef into, only while they agree with it",
+			`{"panelRef": {"dashboardUID": "d", "panelID": 3}, "annotations": {"__dashboardUid__": "d", "__panelId__": "3", "summary": "s"}}`,
+			`{"panelRef": {"dashboardUID": "d", "panelID": 3}, "annotations": {"summary": "s"}}`,
+		},
+		{
+			"keeps panel annotations that disagree with panelRef",
+			`{"panelRef": {"dashboardUID": "d", "panelID": 3}, "annotations": {"__dashboardUid__": "e", "__panelId__": "4"}}`,
+			`{"panelRef": {"dashboardUID": "d", "panelID": 3}, "annotations": {"__dashboardUid__": "e", "__panelId__": "4"}}`,
+		},
+		{
+			"drops what a threshold doesn't read from its conditions, and only from a threshold's",
+			`{"expressions": {
+				"C": {"model": {"type": "threshold", "conditions": [{"evaluator": {"params": [0], "type": "ne"}, "operator": {"type": "and"}, "query": {"params": ["A"]}, "reducer": {"type": "last"}, "type": "query"}]}},
+				"D": {"model": {"type": "classic_conditions", "conditions": [{"evaluator": {"params": [0], "type": "ne"}, "operator": {"type": "and"}, "query": {"params": ["A"]}, "reducer": {"type": "last"}, "type": "query"}]}}
+			}}`,
+			`{"expressions": {
+				"C": {"model": {"type": "threshold", "conditions": [{"evaluator": {"params": [0], "type": "ne"}}]}},
+				"D": {"model": {"type": "classic_conditions", "conditions": [{"evaluator": {"params": [0], "type": "ne"}, "operator": {"type": "and"}, "query": {"params": ["A"]}, "reducer": {"type": "last"}, "type": "query"}]}}
+			}}`,
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -138,6 +164,28 @@ func TestNormalizeKeepsOnlyIdentityAndSpec(t *testing.T) {
 		"spec": {}, "status": {}
 	}`).(map[string]any)
 	want := decode(t, `{"apiVersion": "dashboard.grafana.app/v1", "kind": "Dashboard", "metadata": {"name": "cube"}, "spec": {}}`)
+	if d := Diff(want, Normalize(m)); len(d) > 0 {
+		t.Errorf("differs:\n%s", lines(d))
+	}
+}
+
+// Where an alert rule lives is part of what it is: moving it to another group
+// changes when it's evaluated.
+func TestNormalizeKeepsAlertRulePlacement(t *testing.T) {
+	m := decode(t, `{
+		"apiVersion": "rules.alerting.grafana.app/v1beta1", "kind": "AlertRule",
+		"metadata": {
+			"name": "r", "namespace": "stacks-1",
+			"annotations": {"grafana.app/folder": "f", "grafana.com/updatedBy": "someone"},
+			"labels": {"grafana.app/folder": "f", "grafana.com/group": "Alarms", "grafana.com/group-index": "1"}
+		},
+		"spec": {}
+	}`).(map[string]any)
+	want := decode(t, `{
+		"apiVersion": "rules.alerting.grafana.app/v1beta1", "kind": "AlertRule",
+		"metadata": {"name": "r", "annotations": {"grafana.app/folder": "f"}, "labels": {"grafana.com/group": "Alarms"}},
+		"spec": {}
+	}`)
 	if d := Diff(want, Normalize(m)); len(d) > 0 {
 		t.Errorf("differs:\n%s", lines(d))
 	}

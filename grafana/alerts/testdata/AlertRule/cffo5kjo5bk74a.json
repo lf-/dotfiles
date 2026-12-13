@@ -1,0 +1,81 @@
+{
+  "apiVersion": "rules.alerting.grafana.app/v1beta1",
+  "kind": "AlertRule",
+  "metadata": {
+    "annotations": {
+      "grafana.app/folder": "cffo56qo749hca"
+    },
+    "labels": {
+      "grafana.com/group": "Alarms"
+    },
+    "name": "cffo5kjo5bk74a"
+  },
+  "spec": {
+    "annotations": {
+      "description": "Disk replacement may be required!",
+      "summary": "ZFS zpool unhealthy on cube"
+    },
+    "execErrState": "Error",
+    "expressions": {
+      "A": {
+        "datasourceUID": "grafanacloud-prom",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "zfs_pool_health{job=\"prometheus.scrape.zfs\"}",
+          "format": "table",
+          "instant": true,
+          "intervalMs": 60000,
+          "legendFormat": "{{pool}}",
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "A"
+        },
+        "relativeTimeRange": {
+          "from": "24h0m0s",
+          "to": "0s"
+        }
+      },
+      "C": {
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "ne"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "threshold"
+        },
+        "source": true
+      }
+    },
+    "for": "1h0m0s",
+    "noDataState": "NoData",
+    "notificationSettings": {
+      "receiver": "jade",
+      "type": "SimplifiedRouting"
+    },
+    "panelRef": {
+      "dashboardUID": "e3a8a6ec-9d93-4f68-bdb9-ee1f65d1769f",
+      "panelID": 334
+    },
+    "title": "zpool unhealthy",
+    "trigger": {
+      "interval": "1h"
+    }
+  }
+}
