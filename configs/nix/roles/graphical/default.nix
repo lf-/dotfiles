@@ -81,6 +81,11 @@ in
       nixpkgs.config.firefox.speechSynthesisSupport = true;
       services.printing.enable = true;
       services.printing.drivers = with pkgs; [ hplip ];
+      # cups-browsed parses mDNS printer announcements as root, unconfined, from
+      # whatever network this is on; it segfaulted doing so on cube. Network
+      # printers like pwinter reach the print dialog as CUPS temporary
+      # destinations (`lpstat -e`), which libcups finds without it.
+      services.printing.browsed.enable = false;
       services.avahi.enable = true;
 
       programs.kdeconnect.enable = true;
