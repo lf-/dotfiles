@@ -280,6 +280,12 @@ in
       "cube.van.lfcode.ca"
       "@LOCAL"
     ];
+    # cups-browsed makes local queues for printers it discovers over mDNS:
+    # as root, unconfined, parsing whatever any device on the LAN announces.
+    # It segfaulted doing just that on the first boot of 26.11. Cube needs no
+    # one else's printers, and clients find pwinter through avahi
+    # (pwinter.xml), so it's off.
+    browsed.enable = false;
     # Allows access via additional hostnames
     extraConf = ''
       ServerAlias cube
