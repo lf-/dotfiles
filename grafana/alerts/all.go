@@ -7,5 +7,7 @@ func All() []*resource.ManifestBuilder {
 	return []*resource.ManifestBuilder{
 		ZpoolUnhealthy(),
 		ZpoolNotReporting(),
+		UnitFailed(),
+		UnitStatesNotReporting(),
 	}
 }

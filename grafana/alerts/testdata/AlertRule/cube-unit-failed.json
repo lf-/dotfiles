@@ -1,0 +1,77 @@
+{
+  "apiVersion": "rules.alerting.grafana.app/v1beta1",
+  "kind": "AlertRule",
+  "metadata": {
+    "annotations": {
+      "grafana.app/folder": "cffo56qo749hca"
+    },
+    "labels": {
+      "grafana.com/group": "Alarms"
+    },
+    "name": "cube-unit-failed"
+  },
+  "spec": {
+    "annotations": {
+      "description": "See `systemctl status {{ $labels.name }}` and `journalctl -u {{ $labels.name }}` on cube. It stays failed until restarted, or until `systemctl reset-failed {{ $labels.name }}` if it isn't wanted.",
+      "summary": "{{ $labels.name }} has failed on cube"
+    },
+    "execErrState": "Error",
+    "expressions": {
+      "failed": {
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "failed_state",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "failed",
+          "type": "threshold"
+        },
+        "source": true
+      },
+      "failed_state": {
+        "datasourceUID": "grafanacloud-prom",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "max by (name) (node_systemd_unit_state{job=\"integrations/node_exporter\", state=\"failed\"})",
+          "format": "table",
+          "instant": true,
+          "intervalMs": 60000,
+          "legendFormat": "{{name}}",
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "failed_state"
+        },
+        "relativeTimeRange": {
+          "from": "24h0m0s",
+          "to": "0s"
+        }
+      }
+    },
+    "for": "0s",
+    "noDataState": "Ok",
+    "notificationSettings": {
+      "receiver": "jade",
+      "type": "SimplifiedRouting"
+    },
+    "title": "systemd unit failed",
+    "trigger": {
+      "interval": "1h"
+    }
+  }
+}

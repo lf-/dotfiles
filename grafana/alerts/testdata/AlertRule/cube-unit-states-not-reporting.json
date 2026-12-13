@@ -1,0 +1,76 @@
+{
+  "apiVersion": "rules.alerting.grafana.app/v1beta1",
+  "kind": "AlertRule",
+  "metadata": {
+    "annotations": {
+      "grafana.app/folder": "cffo56qo749hca"
+    },
+    "labels": {
+      "grafana.com/group": "Alarms"
+    },
+    "name": "cube-unit-states-not-reporting"
+  },
+  "spec": {
+    "annotations": {
+      "description": "Either cube is down, Alloy isn't running, or its systemd collector can't reach systemd. Until it's back, a failed unit on cube won't alert.",
+      "summary": "cube isn't reporting the state of its systemd units"
+    },
+    "execErrState": "Error",
+    "expressions": {
+      "not_reporting": {
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              }
+            }
+          ],
+          "datasource": {
+            "type": "__expr__",
+            "uid": "__expr__"
+          },
+          "expression": "unit_states_missing",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "not_reporting",
+          "type": "threshold"
+        },
+        "source": true
+      },
+      "unit_states_missing": {
+        "datasourceUID": "grafanacloud-prom",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "grafanacloud-prom"
+          },
+          "expr": "absent(node_systemd_unit_state{job=\"integrations/node_exporter\"})",
+          "format": "table",
+          "instant": true,
+          "intervalMs": 60000,
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "unit_states_missing"
+        },
+        "relativeTimeRange": {
+          "from": "24h0m0s",
+          "to": "0s"
+        }
+      }
+    },
+    "for": "1h0m0s",
+    "noDataState": "Ok",
+    "notificationSettings": {
+      "receiver": "jade",
+      "type": "SimplifiedRouting"
+    },
+    "title": "systemd unit states not reporting",
+    "trigger": {
+      "interval": "1h"
+    }
+  }
+}
